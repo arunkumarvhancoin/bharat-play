@@ -137,6 +137,51 @@ export const EVENTS_DATA: ScheduledEvent[] = [
   },
   */
   // =========================================================================
+  // 0. GAME DESIGN BOOTCAMP (CHENNAI)
+  //    Curated by Dr. Balaji Kalluri (Bharat Play Innovations)
+  //    Dates: 3rd Jan to 31st Jan 2027 (Sundays Only) · Demo Day: 31st Jan 2027
+  //    VIBGYOR Space, Anna Nagar · Children 10+ · ₹2,700 (25% Early-Bird)
+  // =========================================================================
+  {
+    id: "game-design-bootcamp",
+    date: "2027-01-03",
+    formattedDate: "Sundays: 3rd Jan – 31st Jan 2027",
+    time: "10:00 AM – 1:00 PM (Sundays)",
+    title: "Game Design Bootcamp",
+    category: "Bootcamp",
+    game: "Board Game Prototyping & AI Art",
+    venue: "VIBGYOR Space, Anna Nagar",
+    venueAddress: "VIBGYOR Space, Anna Nagar, Chennai, Tamil Nadu 600040",
+    city: "Chennai",
+    capacity: "Limited Cohort · Children 10+",
+    price: "₹2,700 / Student",
+    badge: "25% Early-Bird Active",
+    ageGroup: "Children 10+ Age",
+    duration: "4 Weeks (5 Sundays · 3 hrs/session)",
+    language: "English",
+    slots: [
+      "Sundays 10:00 AM – 1:00 PM (3 Jan – 31 Jan 2027)",
+    ],
+    description: "A 4-week hands-on bootcamp in Anna Nagar guiding children (10+) from decoding existing games to prototyping and exhibiting original games grounded in real-world observations and social impact.",
+    about: [
+      "Curated by Dr. Balaji Kalluri on behalf of Bharat Play Innovations.",
+      "Schedule: 5 weekends (Sundays only), 3 hours each, from 3rd Jan to 31st Jan 2027 at VIBGYOR Space, Anna Nagar, Chennai.",
+      "The program covers game decoding (rules, mechanics & engagement), collaborative storyboarding from city observations, rapid pen-paper prototyping, and AI-generated artwork for cards, boards, and tokens.",
+      "Demo Day (31st Jan 2027): Participants exhibit their finished game prototypes to an external jury panel including experts from IIT Madras, The Board Room (TBR), and Castle of Games.",
+      "Each participant takes home a functional physical game prototype, custom AI art assets, presentation materials, and formal jury evaluation scores."
+    ],
+    highlights: [
+      "Sundays: 3rd Jan – 31st Jan 2027 (10:00 AM – 1:00 PM)",
+      "Demo Day: 31st Jan 2027 at VIBGYOR Space, Anna Nagar",
+      "Tuition: ₹2,700 with 25% early-bird discount (Regular: ₹3,600)",
+      "Open to children aged 10 and above",
+      "Physical prototyping with cards, boards, tokens & AI art tools",
+      "Jury evaluation from IIT Madras, TBR & Castle of Games"
+    ],
+    mapUrl: "https://maps.google.com/?q=Anna+Nagar+Chennai+Tamil+Nadu",
+    status: "upcoming",
+  },
+  // =========================================================================
   // 1. Keep it simple. Saturdays4SocialGames. Time: 5-7pm.
   //    Create a Reservation page to book seats. Venue to be announced closer to the date.
   //    Limited seats to 15. Open for all ages. Game theme is a kept discrete/surprise. Price: 99/pax
@@ -207,7 +252,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
         caption: "Facilitators explaining rules and playful dynamics",
       },
     ],
-    status: "upcoming",
+    status: "conducted",
   },
 
   // =========================================================================
@@ -294,24 +339,22 @@ export const EVENTS_DATA: ScheduledEvent[] = [
 
   // =========================================================================
   // 3. 18th Nov : CITY RUNNERS Workshop @ Alliance Française de Bangalore
-  //    Slots: 1. 11 AM - 1 PM, 2. 4 PM - 6 PM | Free Entry
-  //    Venue: Alliance Française de Bangalore
   // =========================================================================
   {
     id: "city-runners-workshop-bangalore",
     date: "2026-11-18",
     formattedDate: "Wednesday, 18 Nov 2026",
-    time: "Slot 1: 11:00 AM – 1:00 PM · Slot 2: 4:00 PM – 6:00 PM",
-    title: "CITY RUNNERS Workshop · Alliance Française de Bangalore",
-    category: "Cooperative Strategy & Urban Governance Workshop",
+    time: "Slot 1: 11 AM – 1 PM · Slot 2: 4 PM – 6 PM",
+    title: "City Runners Workshop · Bengaluru",
+    category: "Simulation Workshop",
     game: "CITY RUNNERS",
     venue: "Alliance Française de Bangalore",
-    venueAddress: "Alliance Française de Bangalore, 108 Thimmaiah Road, Vasanth Nagar, Bengaluru, Karnataka 560052",
+    venueAddress: "108 Thimmaiah Road, Vasanth Nagar, Bengaluru, Karnataka 560052",
     city: "Bengaluru",
-    capacity: "2 Dedicated Sessions · Free Entry (Registration Required)",
+    capacity: "2 Dedicated Sessions (RSVP Required)",
     price: "Free Entry",
-    badge: "Free Entry · Limited Seats",
-    ageGroup: "Open for all (Students, Civic Leaders, Families & Urban Enthusiasts)",
+    badge: "Limited Seats",
+    ageGroup: "Open for all ages",
     duration: "2 Hours per session",
     language: "English & Kannada",
     collaborator: {
@@ -324,25 +367,18 @@ export const EVENTS_DATA: ScheduledEvent[] = [
       "11:00 AM – 1:00 PM",
       "4:00 PM – 6:00 PM",
     ],
-    description: "CITY RUNNERS Workshop at Alliance Française de Bangalore on 18th Nov 2026. Two sessions: 11 AM - 1 PM & 4 PM - 6 PM. Free Entry — reserve your seat today!",
+    description: "Hands-on guided simulation workshop of City Runners at Alliance Française de Bangalore exploring urban governance and public transit. Pre-registration required.",
     about: [
-      "Join Bharat Play at Alliance Française de Bangalore on Wednesday, 18th November 2026, for a hands-on guided simulation workshop of our award-winning cooperative strategy game: CITY RUNNERS.",
-      "CITY RUNNERS invites players into an immersive simulation of urban governance, public transit, liveability, and civic resource allocation. You'll tackle real-world urban crises together, balancing budgets, citizen happiness, and sustainable infrastructure.",
-      "Sessions & Time Slots on 18th Nov 2026:",
-      "• Slot 1 (Morning): 11:00 AM – 1:00 PM",
-      "• Slot 2 (Evening): 4:00 PM – 6:00 PM",
-      "Venue: Alliance Française de Bangalore, 108 Thimmaiah Road, Vasanth Nagar, Bengaluru, Karnataka 560052.",
-      "Admission: Free Entry! Seating is strictly limited per table to preserve an engaging, high-interaction tabletop experience. Please register in advance to guarantee your spot."
+      "Join Bharat Play at Alliance Française de Bangalore for a hands-on guided simulation of our cooperative strategy game: CITY RUNNERS.",
+      "Tackle real-world urban challenges together, balancing municipal budgets, citizen happiness, and sustainable infrastructure.",
+      "Two time slots available: Morning (11:00 AM – 1:00 PM) and Evening (4:00 PM – 6:00 PM). Seating is capped per table to preserve high-interaction play."
     ],
     highlights: [
       "Date: Wednesday, 18 Nov 2026",
-      "Slot 1: 11:00 AM – 1:00 PM",
-      "Slot 2: 4:00 PM – 6:00 PM",
+      "Slots: 11:00 AM – 1:00 PM & 4:00 PM – 6:00 PM",
       "Venue: Alliance Française de Bangalore",
-      "Price: Free Entry (Pre-registration required)",
-      "Game: CITY RUNNERS — Cooperative strategy game | Livable Cities | Urban Governance",
-      "Open to students, professionals, designers, civic enthusiasts, and families",
-      "Interactive tabletop simulation facilitated live by the Bharat Play team"
+      "Game: CITY RUNNERS (Livable Cities & Urban Governance)",
+      "Admission: Free Entry (RSVP required)"
     ],
     mapUrl: "https://maps.google.com/?q=Alliance+Française+de+Bangalore+108+Thimmaiah+Rd+Vasanth+Nagar+Bengaluru",
     media: [
@@ -372,70 +408,63 @@ export const EVENTS_DATA: ScheduledEvent[] = [
         caption: "Participants making tactical moves and trade-offs",
       },
     ],
-    status: "upcoming",
+    status: "conducted",
   },
 
   // =========================================================================
-  // 3. 26th Nov : Special public play workshop on the occassion of NATIONAL CONSTITUTION DAY.
-  //    Venue & Price to be announced soon. Pls open early bird reservations.
-  //    Note. Items 2 & 3 are NOT FREE. Ticketed and Priced. We need to ascertain a fee.
+  // 4. 26th Nov : Special public play workshop on the occassion of NATIONAL CONSTITUTION DAY.
   // =========================================================================
   {
     id: "national-constitution-day-workshop",
     date: "2026-11-26",
     formattedDate: "Thursday, 26 Nov 2026",
-    time: "Venue & Price to be announced soon",
-    title: "National Constitution Day: Special Public Play Workshop",
-    category: "Public Play Workshop",
-    game: "National Constitution Day Public Play Workshop",
+    time: "Timings TBA",
+    title: "National Constitution Day Workshop",
+    category: "Public Workshop",
+    game: "Constitution Day Simulation",
     venue: "Venue to be announced soon",
-    venueAddress: "Venue details and ticket price will be announced soon",
+    venueAddress: "Venue details and ticket fee will be announced soon",
     city: "Venue TBA",
-    capacity: "Early Bird Reservations Open · Ticketed (Not Free)",
-    price: "Ticketed & Priced (Fee TBA)",
-    badge: "Early Bird Reservations Open · Ticketed",
+    capacity: "Early Bird RSVP Open",
+    price: "Ticketed (Fee TBA)",
+    badge: "Early Bird Open",
     ageGroup: "Open for all ages",
     isEarlyBird: true,
     slots: [
       "Early Bird Reservation",
     ],
-    description: "Join us on 26th November for a special public play workshop celebrating National Constitution Day. Explore civic decision-making, democratic deliberation, and constitutional governance through interactive tabletop play. Early bird reservations are open now; venue and ticket details will be announced soon.",
+    description: "Special public play workshop celebrating National Constitution Day. Explore democratic deliberation and constitutional governance through interactive tabletop play.",
     about: [
-      "Mark your calendar for Thursday, 26th November 2026, for a special public play workshop on the occasion of National Constitution Day.",
-      "This experiential simulation brings constitutional principles, democratic deliberation, and collaborative civic dilemmas to the game table in a compelling, interactive format.",
-      "Early bird reservations are open now to express your interest and secure priority access.",
-      "Venue details and ticket pricing will be announced soon. This is a ticketed event with early bird seats available upon announcement."
+      "Special public play workshop on the occasion of National Constitution Day.",
+      "An experiential simulation bringing constitutional principles and collaborative civic dilemmas to the game table.",
+      "Early bird reservations are open now to secure priority seating once the venue and fee are finalized.",
     ],
     highlights: [
       "Date: Thursday, 26 Nov 2026",
-      "Special public play workshop celebrating National Constitution Day",
-      "Interactive simulation exploring constitutional values and collective decision-making",
-      "Open to students, educators, policy enthusiasts, and the public",
-      "Early bird reservation window open now",
-      "Venue and ticket pricing to be announced soon"
+      "Theme: Democratic deliberation & civic dilemmas",
+      "Open to students, educators, and the public",
+      "Venue & ticket pricing announced soon",
     ],
-    status: "upcoming",
+    status: "conducted",
   },
 
   // =========================================================================
-  // 5. 5-6 Dec : CITY RUNNERS Game Exhibition + Guided Play Sessions for our next new upcoming game
-  //    at TTOX WINTER CONVENTION 2026. Book your seats. Entry free.
-  //    Avail special discount at the venue to buy our games. Venue: Infantry Road.
+  // 5. 5-6 Dec : CITY RUNNERS Game Exhibition at TTOX WINTER CONVENTION
   // =========================================================================
   {
     id: "ttox-winter-convention-2026",
     date: "2026-12-05",
     formattedDate: "Sat & Sun, 05–06 Dec 2026",
-    time: "5–6 Dec 2026",
-    title: "TTOX WINTER CONVENTION 2026: CITY RUNNERS Exhibition + Guided Play Sessions",
-    category: "Game Exhibition + Guided Play Sessions",
-    game: "CITY RUNNERS + Next New Upcoming Game",
+    time: "Full Weekend",
+    title: "TTOX Winter Convention 2026 · Bengaluru",
+    category: "Convention Exhibition",
+    game: "CITY RUNNERS + Upcoming Release",
     venue: "Infantry Road",
     venueAddress: "Infantry Road, Bengaluru",
     city: "Bengaluru",
-    capacity: "Book your seats · Entry free",
-    price: "Entry Free",
-    badge: "Entry Free · Special Venue Discount",
+    capacity: "Advance Seat Reservation",
+    price: "Free Entry",
+    badge: "Special Discounts",
     venueDiscount: "Avail special discount at the venue to buy our games",
     collaborator: {
       name: "TTOX",
@@ -447,22 +476,170 @@ export const EVENTS_DATA: ScheduledEvent[] = [
       "05 Dec · Book Your Seat",
       "06 Dec · Book Your Seat",
     ],
-    description: "Visit the Bharat Play pavilion at TTOX Winter Convention 2026 on 5–6 December at Infantry Road, Bengaluru. Featuring a live CITY RUNNERS game exhibition and exclusive guided play sessions for our upcoming new tabletop release. Free entry with special venue discounts available on all Bharat Play games!",
+    description: "Visit the Bharat Play pavilion at TTOX Winter Convention 2026 on Infantry Road, Bengaluru. Featuring City Runners live exhibition and guided play sessions for our next tabletop release.",
     about: [
-      "Bharat Play heads to the prestigious TTOX Winter Convention 2026 on 5–6 December 2026 at Infantry Road, Bengaluru.",
-      "Explore our full CITY RUNNERS exhibition and be among the first to experience guided play sessions for our upcoming new tabletop game.",
-      "Dates: Saturday & Sunday, 5–6 December 2026 · Venue: Infantry Road, Bengaluru.",
-      "Admission: Free Entry! Reserve your play session seats in advance to ensure table time with our game designers and facilitators.",
-      "Exclusive Convention Offer: Avail special on-venue discounts to purchase Bharat Play games and collector editions."
+      "Bharat Play exhibits at the TTOX Winter Convention 2026 on 5–6 December at Infantry Road, Bengaluru.",
+      "Explore the full City Runners exhibition and join guided play sessions for our upcoming new tabletop title.",
+      "Special on-venue discounts available on all Bharat Play games and collector editions."
     ],
     highlights: [
       "Dates: Saturday & Sunday, 05–06 Dec 2026",
       "Venue: Infantry Road, Bengaluru",
-      "In collaboration with TTOX (TableTop OdiX)",
-      "CITY RUNNERS Live Game Exhibition",
-      "Exclusive preview and guided play sessions for our upcoming new tabletop game",
-      "Admission: Free Entry (advance seat reservation recommended)",
-      "Special venue discounts available to purchase Bharat Play games"
+      "In collaboration with TTOX",
+      "Live game exhibition & upcoming title play sessions",
+      "Admission: Free Entry (RSVP recommended)"
+    ],
+    status: "upcoming",
+  },
+
+  // =========================================================================
+  // 6. 5th Dec : CITY RUNNERS Public Session @ Quest Learning Center
+  //    Saturday Workshop Series (Part 1) · 4:00 PM – 6:00 PM (2 Hours)
+  //    Besant Nagar, Chennai · Fee: ₹649
+  // =========================================================================
+  {
+    id: "city-runners-quest-besant-nagar",
+    date: "2026-12-05",
+    formattedDate: "Saturday, 05 Dec 2026",
+    time: "4:00 PM – 6:00 PM",
+    title: "City Runners: Saturday Workshop Series @ Quest",
+    category: "Saturday Workshop Series",
+    game: "CITY RUNNERS",
+    venue: "Quest Learning Center, Besant Nagar",
+    venueAddress: "Quest Learning Center, Besant Nagar, Chennai, Tamil Nadu 600090",
+    city: "Chennai",
+    capacity: "Limited Seats · Small Cohort",
+    price: "INR 649 / pax",
+    badge: "Saturday Series · Limited Seats",
+    ageGroup: "Open for all ages (10+ recommended)",
+    duration: "2 Hours (4:00 PM – 6:00 PM)",
+    language: "English & Tamil",
+    slots: [
+      "4:00 PM – 6:00 PM",
+    ],
+    description: "Join Bharat Play for the City Runners Saturday Workshop Series at Quest Learning Center, Besant Nagar. A 2-hour interactive public tabletop session exploring liveable cities, municipal budgeting, and collaborative urban governance.",
+    about: [
+      "Bharat Play is running a public game session of CITY RUNNERS as part of our confirmed 2-Saturday Workshop Series.",
+      "Date & Time: Saturday, 05 Dec 2026 · 4:00 PM – 6:00 PM (Duration: 2 hours).",
+      "Venue: Quest Learning Center, Besant Nagar, Chennai.",
+      "Small-cohort format to ensure deep collaboration, peer discussion, and hands-on systems facilitation.",
+      "Game: CITY RUNNERS — A cooperative strategy game simulating participatory urban governance, public transit networks, and civic trade-offs.",
+      "Fee: ₹649 per participant (Pay at venue upon arrival).",
+      "Instant seat reservation via WhatsApp (+91 82371 32553) with immediate confirmation."
+    ],
+    highlights: [
+      "Saturday Workshop Series · Part 1",
+      "Date: Saturday, 05 Dec 2026 (4:00 PM – 6:00 PM)",
+      "Duration: 2 Hours (4:00 PM to 6:00 PM)",
+      "Venue: Quest Learning Center, Besant Nagar, Chennai",
+      "Game: CITY RUNNERS (Livable Cities & Urban Governance)",
+      "Small-cohort format for interactive systems play",
+      "Fee: INR 649 / pax (Pay at venue upon arrival)",
+      "Guided facilitation and systems debrief by Bharat Play"
+    ],
+    mapUrl: "https://maps.google.com/?q=Quest+Learning+Center+Besant+Nagar+Chennai",
+    media: [
+      {
+        type: "image",
+        url: "/cr.webp",
+        title: "City Runners · Tabletop Game Board",
+        caption: "Cooperative strategy game simulating livable cities & urban governance",
+      },
+      {
+        type: "image",
+        url: "/cr2.webp",
+        title: "Interactive Classroom & Workshop Play",
+        caption: "Multi-player table pods making collective city decisions",
+      },
+      {
+        type: "image",
+        url: "/events_media/serious_games_saturday/saturday_slide_1.jpg",
+        title: "Screen-Free Community Play",
+        caption: "Friends and families collaborating around physical serious games",
+      },
+      {
+        type: "video",
+        url: "/events_media/serious_games_saturday/saturday_video_1.mp4",
+        poster: "/events_media/serious_games_saturday/saturday_slide_3.jpg",
+        title: "Live Tabletop Gameplay",
+        caption: "Participants making tactical moves and trade-offs",
+      },
+    ],
+    status: "upcoming",
+  },
+
+  // =========================================================================
+  // 7. 12th Dec : CITY RUNNERS Public Session @ Time Café
+  //    Saturday Workshop Series (Part 2) · 4:00 PM – 6:00 PM (2 Hours)
+  //    Kodambakkam, Chennai · Fee: ₹649
+  // =========================================================================
+  {
+    id: "city-runners-time-cafe-kodambakkam",
+    date: "2026-12-12",
+    formattedDate: "Saturday, 12 Dec 2026",
+    time: "4:00 PM – 6:00 PM",
+    title: "City Runners: Saturday Workshop Series @ Time Café",
+    category: "Saturday Workshop Series",
+    game: "CITY RUNNERS",
+    venue: "Time Café, Kodambakkam",
+    venueAddress: "Time Café, Kodambakkam, Chennai, Tamil Nadu 600024",
+    city: "Chennai",
+    capacity: "Limited Seats · Small Cohort",
+    price: "INR 649 / pax",
+    badge: "Saturday Series · Limited Seats",
+    ageGroup: "Open for all ages (10+ recommended)",
+    duration: "2 Hours (4:00 PM – 6:00 PM)",
+    language: "English & Tamil",
+    slots: [
+      "4:00 PM – 6:00 PM",
+    ],
+    description: "Join Bharat Play for the second edition of our Saturday Workshop Series featuring CITY RUNNERS at Time Café, Kodambakkam. Experience our cooperative urban simulation tackling real-world civic challenges in a friendly cafe setting.",
+    about: [
+      "Bharat Play is running a public game session of CITY RUNNERS as part of our confirmed 2-Saturday Workshop Series.",
+      "Date & Time: Saturday, 12 Dec 2026 · 4:00 PM – 6:00 PM (Duration: 2 hours).",
+      "Venue: Time Café, Kodambakkam, Chennai.",
+      "Small-cohort format to ensure deep collaboration, peer discussion, and hands-on systems facilitation.",
+      "Game: CITY RUNNERS — A cooperative strategy game simulating participatory urban governance, public transit networks, and civic trade-offs.",
+      "Fee: ₹649 per participant (Pay at venue upon arrival).",
+      "Instant seat reservation via WhatsApp (+91 82371 32553) with immediate confirmation."
+    ],
+    highlights: [
+      "Saturday Workshop Series · Part 2",
+      "Date: Saturday, 12 Dec 2026 (4:00 PM – 6:00 PM)",
+      "Duration: 2 Hours (4:00 PM to 6:00 PM)",
+      "Venue: Time Café, Kodambakkam, Chennai",
+      "Game: CITY RUNNERS (Livable Cities & Urban Governance)",
+      "Small-cohort format for interactive systems play",
+      "Fee: INR 649 / pax (Pay at venue upon arrival)",
+      "Guided facilitation and systems debrief by Bharat Play"
+    ],
+    mapUrl: "https://maps.google.com/?q=Time+Cafe+Kodambakkam+Chennai",
+    media: [
+      {
+        type: "image",
+        url: "/cr.webp",
+        title: "City Runners · Tabletop Game Board",
+        caption: "Cooperative strategy game simulating livable cities & urban governance",
+      },
+      {
+        type: "image",
+        url: "/cr2.webp",
+        title: "Interactive Classroom & Workshop Play",
+        caption: "Multi-player table pods making collective city decisions",
+      },
+      {
+        type: "image",
+        url: "/events_media/serious_games_saturday/saturday_slide_1.jpg",
+        title: "Screen-Free Community Play",
+        caption: "Friends and families collaborating around physical serious games",
+      },
+      {
+        type: "video",
+        url: "/events_media/serious_games_saturday/saturday_video_1.mp4",
+        poster: "/events_media/serious_games_saturday/saturday_slide_3.jpg",
+        title: "Live Tabletop Gameplay",
+        caption: "Participants making tactical moves and trade-offs",
+      },
     ],
     status: "upcoming",
   },
@@ -491,15 +668,58 @@ export function hasConfirmedVenueAndPrice(event: ScheduledEvent): boolean {
   return !hasNoVenue && !hasNoPrice;
 }
 
+/**
+ * Parse an event's date and time string into a millisecond timestamp for chronological sorting.
+ * Handles formats like:
+ * - "4:00 PM – 6:00 PM"
+ * - "4-6pm"
+ * - "10:00 AM – 1:00 PM"
+ * - "Full Weekend"
+ */
+export function parseEventDateTime(dateStr: string, timeStr: string): number {
+  const baseDate = new Date(dateStr);
+  let hours = 0;
+  let minutes = 0;
+
+  const match = (timeStr || "").match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
+  if (match) {
+    hours = parseInt(match[1], 10);
+    minutes = match[2] ? parseInt(match[2], 10) : 0;
+    const meridian = match[3]?.toLowerCase();
+
+    const hasPmLater = /pm/i.test(timeStr);
+    const hasAmLater = /am/i.test(timeStr);
+
+    if (meridian === "pm" || (!meridian && hasPmLater && hours < 12)) {
+      if (hours < 12) hours += 12;
+    } else if (meridian === "am" || (!meridian && hasAmLater && hours === 12)) {
+      if (hours === 12) hours = 0;
+    } else if (!meridian && hours < 8) {
+      hours += 12;
+    }
+  }
+
+  baseDate.setHours(hours, minutes, 0, 0);
+  return baseDate.getTime();
+}
+
 export function getUpcomingEvents(): ScheduledEvent[] {
-  // Only return upcoming events that have confirmed venue and price
+  // Only return upcoming events with confirmed venue & price, aligned chronologically by date and time
   return EVENTS_DATA.filter(
     (e) => e.status === "upcoming" && hasConfirmedVenueAndPrice(e)
-  ).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  ).sort((a, b) => parseEventDateTime(a.date, a.time) - parseEventDateTime(b.date, b.time));
 }
 
 export function getConductedEvents(): ScheduledEvent[] {
-  return EVENTS_DATA.filter((e) => e.status === "conducted");
+  return EVENTS_DATA.filter((e) => e.status === "conducted").sort(
+    (a, b) => parseEventDateTime(b.date, b.time) - parseEventDateTime(a.date, a.time)
+  );
+}
+
+export function getAllEvents(): ScheduledEvent[] {
+  return [...EVENTS_DATA].sort(
+    (a, b) => parseEventDateTime(a.date, a.time) - parseEventDateTime(b.date, b.time)
+  );
 }
 
 export function getEventById(id: string): ScheduledEvent | undefined {
@@ -508,6 +728,12 @@ export function getEventById(id: string): ScheduledEvent | undefined {
     return EVENTS_DATA.find((e) => e.id === "chennai-2050-innovation-challenge");
   }
   */
+  if (id === "city-runners-quest" || id === "quest-besant-nagar" || id === "quest") {
+    return EVENTS_DATA.find((e) => e.id === "city-runners-quest-besant-nagar");
+  }
+  if (id === "city-runners-time-cafe" || id === "time-cafe-kodambakkam" || id === "time-cafe") {
+    return EVENTS_DATA.find((e) => e.id === "city-runners-time-cafe-kodambakkam");
+  }
   if (id === "serious-games-on-saturdays") {
     return EVENTS_DATA.find((e) => e.id === "saturdays-4-social-games");
   }

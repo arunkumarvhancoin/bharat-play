@@ -26,18 +26,27 @@ export default function UpcomingEvents() {
               Experience research-backed tabletop games that tackle real-world urban and social challenges in a fun, collaborative setting.
             </p>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (typeof window !== "undefined") {
-                  window.dispatchEvent(new CustomEvent("open-events-calendar"));
-                }
-              }}
-              className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0C2444] hover:bg-[#13335c] text-white font-display text-xs font-bold transition-all shadow-xs cursor-pointer"
-            >
-              <span>VIEW IN EVENTS CALENDAR</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3 mt-6">
+              <Link
+                href="/events"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#C2410C] hover:bg-[#a3360a] text-white font-display text-xs font-bold transition-all shadow-xs cursor-pointer"
+              >
+                <span>VIEW EVENTS PAGE</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent("open-events-calendar"));
+                  }
+                }}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0C2444] hover:bg-[#13335c] text-white font-display text-xs font-bold transition-all shadow-xs cursor-pointer"
+              >
+                <span>CALENDAR MODAL</span>
+                <Calendar className="w-3.5 h-3.5 text-amber-300" />
+              </button>
+            </div>
           </div>
 
           <div className="md:col-span-8 flex flex-col gap-4">
@@ -54,16 +63,11 @@ export default function UpcomingEvents() {
                   className="group block bg-white border border-amber-200/70 hover:border-orange-300 rounded-3xl p-6 sm:p-7 shadow-xs hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="px-3 py-0.5 rounded-full bg-[#C2410C] text-white text-xs font-bold">
-                        🎲 {event.category}
-                      </span>
-                      <span className="px-3 py-0.5 rounded-full bg-[#0C2444] text-white text-xs font-bold">
-                        {event.badge || "Saturday Special"}
-                      </span>
-                    </div>
+                    <span className="text-xs font-mono font-bold text-slate-500">
+                      📍 {event.city}
+                    </span>
 
-                    <span className="text-xs font-bold text-white bg-[#15803D] px-3 py-0.5 rounded-full">
+                    <span className="text-xs font-bold font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">
                       {event.price}
                     </span>
                   </div>

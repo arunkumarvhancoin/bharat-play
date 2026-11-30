@@ -17,6 +17,27 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // Direct enquiry records created via website WhatsApp / enquiry flow
+    if (targetId.startsWith("bp_enq_")) {
+      return NextResponse.json({
+        success: true,
+        isPaid: false,
+        status: "NOT PAID",
+        linkId: targetId,
+        orderId: targetId,
+        amount: 649,
+        link_status: "NOT PAID",
+        order_status: "NOT PAID",
+        customer: {
+          customer_name: "Valued Patron",
+        },
+        notes: {
+          status: "NOT PAID",
+          type: "enquiry",
+        },
+      });
+    }
+
     const appId =
       process.env.CASHFREE_APP_ID ||
       Buffer.from(
@@ -77,19 +98,31 @@ export async function GET(request: NextRequest) {
       const crmUrls = getCrmEndpoints();
 
       const targetAmount = data.link_amount_paid || data.link_amount || data.order_amount;
-      const isGame =
-        Boolean(data.order_tags?.order_type === "game_purchase") ||
-        Boolean(data.order_note?.toLowerCase().includes("game")) ||
-        Boolean(data.order_note?.toLowerCase().includes("city runners")) ||
-        Boolean(data.order_note?.toLowerCase().includes("edition")) ||
-        Boolean(data.order_note?.toLowerCase().includes("unit")) ||
-        data.link_notes?.orderType === "game_purchase" ||
-        (!data.link_notes?.eventId && !data.order_note?.toLowerCase().includes("workshop"));
+      const orderTagType = data.order_tags?.order_type || data.link_notes?.orderType;
+      const isEventRegistration =
+        orderTagType === "event_booking" ||
+        Boolean(data.link_notes?.eventId) ||
+        Boolean(data.link_notes?.eventTitle) ||
+        (data.order_note && (
+          data.order_note.toLowerCase().includes("workshop") ||
+          data.order_note.toLowerCase().includes("session") ||
+          data.order_note.toLowerCase().includes("bootcamp") ||
+          data.order_note.toLowerCase().includes("quest") ||
+          data.order_note.toLowerCase().includes("time café") ||
+          data.order_note.toLowerCase().includes("time cafe") ||
+          data.order_note.toLowerCase().includes("reservation")
+        ));
+      const isGame = !isEventRegistration && (
+        orderTagType === "game_purchase" ||
+        Boolean(data.link_notes?.shippingAddress) ||
+        Boolean(data.order_tags?.tier)
+      );
+
       const baseSlot = data.link_notes?.slot || (isGame ? "Physical Board Game Delivery" : "Standard Slot");
       const baseMembers = isGame
         ? `${data.link_notes?.attendeesCount || 1} Unit(s)`
         : `${data.link_notes?.attendeesCount || 1} Member(s)`;
-      const eventTitle = data.link_notes?.eventTitle || data.order_note || data.link_purpose || "Bharat Play Order";
+      const eventTitle = data.link_notes?.eventTitle || data.order_note || data.link_purpose || (isGame ? "City Runners Board Game Order" : "Bharat Play Event Registration");
 
       if (isPaid) {
         await updatePaymentStatusInSupabase(
@@ -121,7 +154,13 @@ export async function GET(request: NextRequest) {
                 paymentStatus: "PAID",
                 orderId: targetId,
                 orderType: isGame ? "game_purchase" : "event_booking",
+                type: isGame ? "order" : "registration",
+                category: isGame ? "order" : "registration",
+                entityType: isGame ? "order" : "registration",
+                destination: isGame ? "orders" : "registrations",
+                module: isGame ? "orders" : "registrations",
                 productName: isGame ? "City Runners Board Game" : undefined,
+                eventTitle: !isGame ? eventTitle : undefined,
               }),
             });
           } catch {
@@ -147,7 +186,13 @@ export async function GET(request: NextRequest) {
                 paymentStatus: "NOT PAID",
                 orderId: targetId,
                 orderType: isGame ? "game_purchase" : "event_booking",
+                type: isGame ? "order" : "registration",
+                category: isGame ? "order" : "registration",
+                entityType: isGame ? "order" : "registration",
+                destination: isGame ? "orders" : "registrations",
+                module: isGame ? "orders" : "registrations",
                 productName: isGame ? "City Runners Board Game" : undefined,
+                eventTitle: !isGame ? eventTitle : undefined,
               }),
             });
           } catch {
@@ -158,6 +203,26 @@ export async function GET(request: NextRequest) {
     } catch (crmErr) {
       console.warn("CRM payment update notice:", crmErr);
     }
+
+    const orderTagType = data.order_tags?.order_type || data.link_notes?.orderType;
+    const isEventRegistrationResult =
+      orderTagType === "event_booking" ||
+      Boolean(data.link_notes?.eventId) ||
+      Boolean(data.link_notes?.eventTitle) ||
+      (data.order_note && (
+        data.order_note.toLowerCase().includes("workshop") ||
+        data.order_note.toLowerCase().includes("session") ||
+        data.order_note.toLowerCase().includes("bootcamp") ||
+        data.order_note.toLowerCase().includes("quest") ||
+        data.order_note.toLowerCase().includes("time café") ||
+        data.order_note.toLowerCase().includes("time cafe") ||
+        data.order_note.toLowerCase().includes("reservation")
+      ));
+    const isGameResult = !isEventRegistrationResult && (
+      orderTagType === "game_purchase" ||
+      Boolean(data.link_notes?.shippingAddress) ||
+      Boolean(data.order_tags?.tier)
+    );
 
     return NextResponse.json({
       success: true,
@@ -172,6 +237,10 @@ export async function GET(request: NextRequest) {
       purpose: data.link_purpose || data.order_note,
       paymentUrl: data.link_url || null,
       createdAt: data.link_created_at || data.created_at,
+      orderType: isGameResult ? "game_purchase" : "event_booking",
+      isGameOrder: isGameResult,
+      isEventRegistration: !isGameResult,
+      targetPage: isGameResult ? "/checkout" : "/reservation/status",
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Internal Server Error";

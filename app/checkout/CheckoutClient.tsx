@@ -18,6 +18,7 @@ import {
   ShoppingBag,
   ExternalLink,
   Lock,
+  MessageCircle,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
@@ -89,7 +90,7 @@ const EDUCATIONAL_INCLUSIONS = [
 ];
 
 // Cashfree SDK Type helper
-type CashfreeCheckout = (config: { mode: "sandbox" | "production" }) => {
+export type CashfreeCheckout = (config: { mode: "sandbox" | "production" }) => {
   checkout: (options: {
     paymentSessionId: string;
     redirectTarget?: "_modal" | "_self" | "_blank";
@@ -233,6 +234,14 @@ export default function CheckoutClient() {
       .then((res) => res.json())
       .then((data) => {
         if (!isMounted) return;
+
+        // If this is an Event Registration, redirect to the Registration page
+        if (data.isEventRegistration || data.orderType === "event_booking") {
+          const eventId = data.notes?.eventId || "";
+          window.location.href = `/reservation/status?order_id=${encodeURIComponent(orderIdParam)}${eventId ? `&event_id=${encodeURIComponent(eventId)}` : ""}`;
+          return;
+        }
+
         if (data.isPaid) {
           setIsPaid(true);
           setConfirmedOrder({
@@ -481,11 +490,102 @@ export default function CheckoutClient() {
     }
   };
 
-  /* Optional Enquiry Fallback Handler:
-  const handleEnquireNow = async (e: React.FormEvent) => {
-    ...
+  // Direct WhatsApp Enquiry Flow - Requires Entered Data & Saves to CRM First
+  const handleEnquireNow = async () => {
+    const errors: Record<string, string> = {};
+    if (!formData.fullName.trim()) {
+      errors.fullName = "Please enter your full name to enquire";
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.email.trim() || !emailRegex.test(formData.email.trim())) {
+      errors.email = "Please enter a valid email address";
+    }
+    const cleanPhone = formData.phone.replace(/[^0-9]/g, "").slice(-10);
+    if (cleanPhone.length !== 10) {
+      errors.phone = "Please enter a valid 10-digit Indian mobile number";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      window.scrollTo({ top: 120, behavior: "smooth" });
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    const totalUnits = activeTier.unitsCount * quantity;
+
+    // Save lead/enquiry directly to CRM (Supabase + Niral CRM Webhook)
+    try {
+      await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: formData.fullName.trim(),
+          email: formData.email.trim(),
+          phone: cleanPhone,
+          gameId: selectedGame.id,
+          gameTitle: selectedGame.name,
+          productName: `${selectedGame.name} (${activeTier.title})`,
+          packageTitle: activeTier.title,
+          tier: activeTier.id,
+          quantity,
+          totalAmount: totalPrice,
+          deliveryAddress: formData.city.trim()
+            ? {
+                building: formData.building.trim(),
+                street: formData.street.trim(),
+                city: formData.city.trim(),
+                pincode: formData.pincode.trim(),
+                state: formData.state.trim(),
+              }
+            : undefined,
+          notes: formData.notes.trim() || `WhatsApp Enquiry for ${selectedGame.name} (${activeTier.title})`,
+          source: "Game Order Enquiry - Website",
+        }),
+      });
+    } catch (crmErr) {
+      console.warn("CRM enquiry sync notice:", crmErr);
+    } finally {
+      setIsSubmitting(false);
+    }
+
+    const lines: string[] = [
+      `👋 *Hi Bharat Play Team!*`,
+      ``,
+      `I'm exploring *${selectedGame.name}* (${activeTier.title}) and would love to learn more about the game!`,
+      ``,
+      `📦 *GAME OF INTEREST*`,
+      `• *Game:* ${selectedGame.name}`,
+      `• *Edition:* ${activeTier.title}`,
+      `• *Quantity:* ${quantity} ${quantity === 1 ? "Box" : "Boxes"} (${totalUnits} ${totalUnits === 1 ? "Unit" : "Units"})`,
+      ``,
+      `👤 *MY DETAILS*`,
+      `• *Name:* ${formData.fullName.trim()}`,
+      `• *Phone:* ${cleanPhone}`,
+      `• *Email:* ${formData.email.trim()}`,
+    ];
+
+    if (formData.city.trim()) {
+      lines.push(`• *Location:* ${formData.city.trim()}${formData.pincode.trim() ? ` (${formData.pincode.trim()})` : ""}`);
+    }
+    if (formData.notes.trim()) {
+      lines.push(`• *Note / Query:* ${formData.notes.trim()}`);
+    }
+
+    lines.push(
+      ``,
+      `Could you tell me more about the gameplay dynamics, learning outcomes, and how it works for our group/setting? Looking forward to knowing more! 🎲`
+    );
+
+    const text = lines.join("\n");
+
+    const waUrl = `https://wa.me/918237132553?text=${encodeURIComponent(text)}`;
+    if (typeof window !== "undefined") {
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
   };
-  */
 
   const totalPrice = unitPrice * quantity;
 
@@ -1126,8 +1226,8 @@ export default function CheckoutClient() {
               </div>
             </div>
 
-            {/* Mobile Submit Button (Visible only on small screens) */}
-            <div className="lg:hidden">
+            {/* Mobile Submit Buttons: Pay Now & Enquire Now */}
+            <div className="lg:hidden space-y-2.5">
               <button
                 type="submit"
                 disabled={isSubmitting}
@@ -1140,10 +1240,20 @@ export default function CheckoutClient() {
                   </>
                 ) : (
                   <>
-                    <Lock className="w-4 h-4" />
-                    <span>PAY ₹{totalPrice.toLocaleString("en-IN")}</span>
+                    <Lock className="w-4 h-4 text-amber-200" />
+                    <span>PAY ₹{totalPrice.toLocaleString("en-IN")} NOW</span>
                   </>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleEnquireNow}
+                disabled={isSubmitting}
+                className="w-full py-3.5 rounded-full bg-white hover:bg-slate-50 text-brand-navy border-2 border-[#12352B] font-mono text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              >
+                <MessageCircle className="w-4 h-4 text-[#25D366]" />
+                <span>ENQUIRE NOW</span>
               </button>
             </div>
           </form>
@@ -1296,13 +1406,13 @@ export default function CheckoutClient() {
               </div>
             </div>
 
-            {/* Desktop / Primary Payment Button */}
-            <div className="pt-4">
+            {/* Desktop Action Buttons: Pay Now & Enquire Now */}
+            <div className="pt-4 space-y-2.5">
               <button
                 type="button"
                 onClick={handleProceedToPayment}
                 disabled={isSubmitting}
-                className="w-full py-4 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-mono text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+                className="w-full py-4 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-mono text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
@@ -1311,10 +1421,20 @@ export default function CheckoutClient() {
                   </>
                 ) : (
                   <>
-                    <Lock className="w-4 h-4" />
-                    <span>PROCEED TO SECURE PAYMENT</span>
+                    <Lock className="w-4 h-4 text-amber-200" />
+                    <span>PAY ₹{totalPrice.toLocaleString("en-IN")} NOW</span>
                   </>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleEnquireNow}
+                disabled={isSubmitting}
+                className="w-full py-3.5 rounded-full bg-white hover:bg-slate-50 text-brand-navy border-2 border-[#12352B] font-mono text-xs sm:text-sm font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] cursor-pointer shadow-xs"
+              >
+                <MessageCircle className="w-4 h-4 text-[#25D366]" />
+                <span>ENQUIRE NOW</span>
               </button>
 
               <div className="mt-4 pt-3 border-t border-gray-100 space-y-2 text-[11px] font-mono text-slate-500">
@@ -1334,34 +1454,47 @@ export default function CheckoutClient() {
 
       {/* Mobile Floating Sticky Checkout Bar */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.12)]">
-        <div className="max-w-[1180px] mx-auto flex items-center justify-between gap-4">
+        <div className="max-w-[1180px] mx-auto flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="text-[10px] font-mono font-bold uppercase text-slate-500 block leading-tight">
-              TOTAL PAYABLE
+              TOTAL
             </span>
-            <span className="font-mono text-xl font-black text-brand-green leading-none">
+            <span className="font-mono text-lg sm:text-xl font-black text-brand-green leading-none">
               ₹{totalPrice.toLocaleString("en-IN")}
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleProceedToPayment}
-            disabled={isSubmitting}
-            className="flex-1 max-w-[240px] py-3.5 px-4 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-mono text-xs font-bold uppercase tracking-wider shadow-md shadow-orange-500/25 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer active:scale-98 transition-all"
-          >
-            {isSubmitting ? (
-              <>
-                <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>PROCESSING...</span>
-              </>
-            ) : (
-              <>
-                <Lock className="w-3.5 h-3.5" />
-                <span>PAY NOW</span>
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-2 flex-1 justify-end max-w-[280px]">
+            <button
+              type="button"
+              onClick={handleEnquireNow}
+              disabled={isSubmitting}
+              title="Enquire on WhatsApp"
+              className="py-3 px-3.5 rounded-full bg-white hover:bg-slate-100 text-brand-navy border border-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shrink-0 shadow-xs"
+            >
+              <MessageCircle className="w-4 h-4 text-[#25D366]" />
+              <span className="hidden sm:inline">Enquire</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleProceedToPayment}
+              disabled={isSubmitting}
+              className="flex-1 py-3 px-4 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-mono text-xs font-bold uppercase tracking-wider shadow-md shadow-orange-500/25 flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer active:scale-98 transition-all"
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>PAYING...</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-3.5 h-3.5 text-amber-200" />
+                  <span>PAY NOW</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>

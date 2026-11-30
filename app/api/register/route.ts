@@ -35,6 +35,7 @@ export async function POST(request: Request) {
       orderId,
       eventTitle,
       source,
+      orderType: "event_booking",
     });
 
     return NextResponse.json(result);

@@ -38,6 +38,23 @@ interface NewsSlide {
 }
 
 const NEWS_SLIDES: NewsSlide[] = [
+  // 0. CITY RUNNERS 2-SATURDAY WORKSHOP SERIES (QUEST & TIME CAFE)
+  {
+    id: "city-runners-saturday-workshops",
+    tag: "SATURDAY WORKSHOP SERIES",
+    statusBadge: "CONFIRMED VENUES · 4–6 PM",
+    statusColor: "bg-orange-50 text-orange-700 border-orange-300",
+    headline: "City Runners Saturday Workshop Series: 5th @ Quest & 12th @ Time Café",
+    dates: "5th Dec (Quest) & 12th Dec (Time Café) · 4-6 PM",
+    venue: "Quest (Besant Nagar) & Time Café (Kodambakkam)",
+    city: "Chennai",
+    description:
+      "Bharat Play is running CITY RUNNERS public game sessions for the next 2 Saturdays. Experience urban governance & liveable cities simulations. Duration: 2 hrs (4–6 PM). Fee: ₹649.",
+    ctaText: "Reserve Workshop Seat",
+    ctaLink: "/events",
+    type: "instagram-image",
+    imageSrc: "/cr.webp",
+  },
   /* 
   // 0. CHENNAI@2050 INNOVATION CHALLENGE (COMMENTED OUT FOR NOW)
   {
@@ -102,31 +119,7 @@ const NEWS_SLIDES: NewsSlide[] = [
     imageAlt: "City Runners at The Festival of Future Cities, Sunaparanta Panjim Goa",
     instagramUrl: "https://www.instagram.com/p/DfRjWrfkwCv/?img_index=8",
   },
-  // 2. Games for Change at Alliance Française Bengaluru
-  {
-    id: "games-for-change-india-2026",
-    tag: "OFFICIAL PARTNER",
-    statusBadge: "LIVE NOW · 17 & 18 NOV",
-    statusColor: "bg-orange-50 text-orange-700 border-orange-300",
-    headline: "Official Partner in Games for Change India Festival 2026",
-    dates: "17 and 18 November 2026",
-    venue: "Alliance Française de Bangalore",
-    city: "Bengaluru",
-    description:
-      "Bharat Play is an official partner in the Games for Change India Festival 2026 taking place in Alliance Française Bengaluru. Come experience our suite of award-winning games on 17 and 18 Nov if you are in Bengaluru.",
-    ctaText: "Book Your Seat Now",
-    ctaLink: "/events/city-runners-workshop-bangalore",
-    type: "collab-logos",
-    collabLogoLeft: {
-      name: "Alliance Française de Bangalore",
-      src: "/partners/alliance-francaise.svg",
-    },
-    collabLogoRight: {
-      name: "Bharat Play",
-      src: "/logo.png",
-    },
-  },
-  // 3. TTOX Winter Convention 2026
+  // 2. TTOX Winter Convention 2026
   {
     id: "ttox-winter-convention-2026",
     tag: "TABLETOP CONVENTION",

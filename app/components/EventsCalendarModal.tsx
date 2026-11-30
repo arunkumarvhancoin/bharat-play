@@ -19,6 +19,23 @@ interface EventsCalendarModalProps {
   onClose: () => void;
 }
 
+function getEventBadgeDate(event: ScheduledEvent) {
+  const d = new Date(event.date + "T00:00:00");
+  if (!isNaN(d.getTime())) {
+    const month = d.toLocaleString("en-US", { month: "short" }).toUpperCase();
+    const day = String(d.getDate()).padStart(2, "0");
+    const weekday = d.toLocaleString("en-US", { weekday: "short" }).toUpperCase();
+    return { month, day, weekday };
+  }
+
+  const parts = event.formattedDate.split(",");
+  return {
+    month: parts[1]?.trim().split(" ")[1]?.toUpperCase() || "DEC",
+    day: parts[1]?.trim().split(" ")[0] || event.date.split("-")[2] || "01",
+    weekday: parts[0]?.trim().slice(0, 3).toUpperCase() || "SAT",
+  };
+}
+
 export default function EventsCalendarModal({ isOpen, onClose }: EventsCalendarModalProps) {
   const router = useRouter();
   const upcomingEvents = getUpcomingEvents();
@@ -120,6 +137,7 @@ export default function EventsCalendarModal({ isOpen, onClose }: EventsCalendarM
                   const cardStyle = idx % 2 === 0
                     ? { border: "border-[#C2410C]", shadow: "#C2410C" }
                     : { border: "border-[#0C2444]", shadow: "#0C2444" };
+                  const dateBadge = getEventBadgeDate(event);
 
                   return (
                     <div
@@ -128,22 +146,23 @@ export default function EventsCalendarModal({ isOpen, onClose }: EventsCalendarM
                       className={`bg-white border-2 ${cardStyle.border} rounded-[22px] p-5 sm:p-6 transition-all duration-300 hover:-translate-y-1 cursor-pointer group relative overflow-hidden`}
                       style={{ boxShadow: `8px 8px 0px ${cardStyle.shadow}` }}
                     >
-                      {/* Badges Row - Matte Solid 3 Colors */}
+                      {/* Metadata Row (Clean, No Emojis, No Redundant Free Entry) */}
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold px-3 py-1 bg-[#C2410C] text-white rounded-full">
-                            🎲 {event.category}
-                          </span>
-                          <span className="text-xs font-bold px-3 py-1 bg-[#0C2444] text-white rounded-full flex items-center gap-1">
-                            <Sparkles className="w-3 h-3 text-amber-300" />
-                            {event.badge || "Every Saturday"}
-                          </span>
-                          <span className="text-xs font-medium px-3 py-1 bg-white text-slate-700 border border-slate-300 rounded-full">
+                        <div className="flex items-center gap-2 text-xs font-mono">
+                          <span className="font-bold text-slate-700">
                             📍 {event.city}
                           </span>
+                          {event.badge && !event.badge.toLowerCase().includes("free") && (
+                            <>
+                              <span className="text-slate-300">·</span>
+                              <span className="text-slate-500 font-medium">
+                                {event.badge}
+                              </span>
+                            </>
+                          )}
                         </div>
 
-                        <span className="text-xs font-bold text-white bg-[#15803D] px-3 py-1 rounded-full">
+                        <span className="text-xs font-bold font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">
                           {event.price}
                         </span>
                       </div>
@@ -153,13 +172,13 @@ export default function EventsCalendarModal({ isOpen, onClose }: EventsCalendarM
                         {/* Matte Saffron Date Block */}
                         <div className="md:col-span-2 flex md:flex-col items-center justify-center p-3 bg-[#C2410C] text-white rounded-2xl shadow-xs text-center shrink-0">
                           <span className="text-[10px] font-bold uppercase tracking-wider opacity-90 leading-none mr-2 md:mr-0">
-                            {event.formattedDate.split(",")[1]?.trim().split(" ")[1] || "NOV"}
+                            {dateBadge.month}
                           </span>
                           <span className="font-display text-xl sm:text-2xl font-black leading-none my-1 mr-2 md:mr-0">
-                            {event.formattedDate.split(",")[1]?.trim().split(" ")[0] || event.date.split("-")[2]}
+                            {dateBadge.day}
                           </span>
                           <span className="text-[10px] font-bold uppercase opacity-90 leading-none">
-                            {event.formattedDate.split(",")[0]?.slice(0, 3)}
+                            {dateBadge.weekday}
                           </span>
                         </div>
 

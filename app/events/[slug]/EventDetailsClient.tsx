@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Calendar,
+  Clock,
   MapPin,
   Users,
   Ticket,
@@ -11,7 +12,6 @@ import {
   ExternalLink,
   Send,
   Download,
-  Sparkles,
   Compass,
   Copy,
   Check,
@@ -29,9 +29,42 @@ import {
   MessageCircle,
   CheckCircle2,
   ArrowRight,
+  Lock,
+  ShieldCheck,
+  CreditCard,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ScheduledEvent } from "../../data/events";
+import { CashfreeCheckout } from "../../checkout/CheckoutClient";
+
+// Cashfree Payment Gateway SDK loader
+const loadCashfreeSdk = async (): Promise<CashfreeCheckout | null> => {
+  if (typeof window === "undefined") return null;
+  if (window.Cashfree) return window.Cashfree;
+
+  return new Promise<CashfreeCheckout | null>((resolve) => {
+    const existing = document.querySelector('script[src*="cashfree.js"]');
+    if (existing) {
+      if (window.Cashfree) {
+        resolve(window.Cashfree);
+      } else {
+        existing.addEventListener("load", () => resolve(window.Cashfree || null));
+        setTimeout(() => resolve(window.Cashfree || null), 1500);
+      }
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
+    script.async = true;
+    script.onload = () => resolve(window.Cashfree || null);
+    script.onerror = () => {
+      console.warn("Failed to load Cashfree JS SDK");
+      resolve(null);
+    };
+    document.head.appendChild(script);
+  });
+};
 
 interface EventDetailsClientProps {
   event: ScheduledEvent;
@@ -59,7 +92,9 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
   const [phone, setPhone] = useState("");
   const [attendeesCount, setAttendeesCount] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEnquiring, setIsEnquiring] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isPaidConfirmed, setIsPaidConfirmed] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [copiedLink, setCopiedLink] = useState(false);
@@ -85,7 +120,31 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
       } catch {}
 
       const params = new URLSearchParams(window.location.search);
-      if (params.get("open_booking") === "true" || params.get("book") === "true") {
+      const orderIdParam = params.get("order_id");
+      if (orderIdParam) {
+        setIsBookingOpen(true);
+        setIsSubmitting(true);
+        fetch(`/api/cashfree/verify-payment?order_id=${encodeURIComponent(orderIdParam)}`)
+          .then((res) => res.json())
+          .then((data) => {
+            setIsSubmitting(false);
+            try {
+              window.history.replaceState({}, "", window.location.pathname);
+            } catch {}
+            if (data.isPaid) {
+              setIsPaidConfirmed(true);
+              setIsSubmitted(true);
+              setSubmitError(null);
+            } else {
+              setSubmitError(
+                "Payment was not completed or was cancelled. Your seat is not reserved yet. Please review your details and try again."
+              );
+            }
+          })
+          .catch(() => {
+            setIsSubmitting(false);
+          });
+      } else if (params.get("open_booking") === "true" || params.get("book") === "true") {
         setIsBookingOpen(true);
       }
     }, 0);
@@ -100,6 +159,14 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
     if (mediaFilter === "videos") return item.type === "video";
     return true;
   });
+
+  // Calculate pricing
+  const perPax = parseInt(event.price.replace(/[^0-9]/g, "")) || 649;
+  const totalPayableAmount = isNov14Event
+    ? attendeesCount * 649
+    : event.price.toLowerCase().includes("free")
+    ? 0
+    : attendeesCount * perPax;
 
   // Validate form
   const validate = () => {
@@ -122,57 +189,218 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
     return Object.keys(errs).length === 0;
   };
 
-  // Build clean, friendly WhatsApp reservation message
-  const generateWhatsAppMessage = () => {
-    const isFree = event.price.toLowerCase().includes("free");
-    const perPax = parseInt(event.price.replace(/[^0-9]/g, "")) || 649;
-    const totalPayable = isNov14Event
-      ? attendeesCount * 649
-      : isFree ? 0 : attendeesCount * perPax;
+  // WhatsApp Enquiry Flow - Requires Entered Details & Saves Directly to CRM First
+  const handleEnquireNow = async () => {
+    if (!validate() || isSubmitting || isEnquiring) return;
 
-    return [
-      `🎲 *New Reservation Request · Bharat Play*`,
-      `━━━━━━━━━━━━━━━━━━━━━━━━━`,
-      `🎯 *Event:* ${event.title}`,
-      `📅 *Date:* ${event.formattedDate} (${event.time})`,
-      `⏰ *Slot:* ${selectedSlot || "Standard Slot"}`,
-      `📍 *Venue:* ${event.venue}${event.city && !event.venue.includes(event.city) ? `, ${event.city}` : ""}`,
-      `💰 *Admission:* ${event.price}`,
-      `💵 *Payment Mode:* Pay at the Venue upon arrival`,
-      ...(totalPayable > 0
-        ? [
-            `💳 *Total Payable at Venue:* ₹${totalPayable} (${attendeesCount} ${attendeesCount === 1 ? "seat" : "seats"})`,
-            ...(isNov14Event ? [`✨ (Includes ₹${attendeesCount * 500} workshop + ₹${attendeesCount * 149} cafe food & beverage voucher)`] : []),
-          ]
-        : []),
+    setIsEnquiring(true);
+    setSubmitError(null);
+
+    // Persist draft to local storage
+    try {
+      localStorage.setItem(
+        "bp_attendee_draft",
+        JSON.stringify({ name, email, phone, slot: selectedSlot, attendeesCount })
+      );
+    } catch {}
+
+    const cleanPhone = phone.replace(/[^0-9]/g, "").slice(-10);
+    const activeSlot = selectedSlot || event.slots[0] || "Standard Slot";
+    const orderId = `bp_enq_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+    // Save lead/enquiry directly to CRM (Supabase + Niral CRM Webhook)
+    try {
+      await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: name.trim(),
+          email: email.trim().toLowerCase(),
+          phone: cleanPhone,
+          members: attendeesCount === 1 ? "1 Member (Solo)" : `${attendeesCount} Members (Group)`,
+          slot: activeSlot,
+          totalPayable: totalPayableAmount,
+          paymentStatus: "NOT PAID",
+          orderId,
+          eventTitle: `${event.title} (${event.formattedDate})`,
+          source: `Event WhatsApp Enquiry - ${event.title}`,
+          orderType: "event_booking",
+        }),
+      });
+    } catch (crmErr) {
+      console.warn("CRM lead sync notice on enquiry:", crmErr);
+    } finally {
+      setIsEnquiring(false);
+    }
+
+    const venueDisplay = `${event.venue}${
+      event.city && !event.venue.toLowerCase().includes(event.city.toLowerCase())
+        ? `, ${event.city}`
+        : ""
+    }`;
+    const attendeesLabel =
+      attendeesCount === 1 ? "1 Person (Solo)" : `${attendeesCount} Participants (Group)`;
+
+    const lines: string[] = [
+      `👋 *Hi Bharat Play Team!*`,
       ``,
-      `👤 *Attendee Details:*`,
+      `I'm interested in the *${event.title}* session and wanted to know more about the game experience and what we will be exploring!`,
+      ``,
+      `📅 *SESSION OF INTEREST*`,
+      `• *Event:* ${event.title}`,
+      `• *Game:* ${event.game}`,
+      `• *Date:* ${event.formattedDate}`,
+      `• *Time:* ${event.time}`,
+      `• *Slot:* ${activeSlot}`,
+      `• *Venue:* ${venueDisplay}`,
+      ``,
+      `👥 *ATTENDEES*`,
+      `• *Planning For:* ${attendeesLabel}`,
+      ``,
+      `👤 *MY DETAILS*`,
       `• *Name:* ${name.trim()}`,
-      `• *Phone:* ${phone.trim()}`,
+      `• *Phone:* ${cleanPhone}`,
       `• *Email:* ${email.trim()}`,
-      `• *Members:* ${attendeesCount} ${attendeesCount === 1 ? "Person (Solo)" : `Members (Group of ${attendeesCount})`}`,
       ``,
-      `Hi Bharat Play team! I have submitted my details to reserve ${attendeesCount} ${attendeesCount === 1 ? "seat" : "seats"} for ${event.title}. Please confirm our reservation! 😊`,
-    ].join("\n");
+      `Could you tell me more about how the game plays, the challenges we'll tackle, and who this session is best suited for? Excited to learn more! 🎲`,
+    ];
+
+    const waText = lines.join("\n");
+    const waUrl = `https://wa.me/918237132553?text=${encodeURIComponent(waText)}`;
+    
+    // Switch modal to the confirmed enquiry receipt showing NOT PAID
+    setIsPaidConfirmed(false);
+    setIsSubmitted(true);
+
+    if (typeof window !== "undefined") {
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
   };
 
-  const handleBookNow = (e: React.FormEvent) => {
-    e.preventDefault();
+  // Cashfree Direct Online Payment Flow
+  const handleCashfreePayNow = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (!validate() || isSubmitting) return;
 
     setIsSubmitting(true);
     setSubmitError(null);
 
-    // Open WhatsApp directly with prefilled reservation details (no CRM / database calls)
-    const waText = generateWhatsAppMessage();
-    const waUrl = `https://wa.me/918237132553?text=${encodeURIComponent(waText)}`;
+    // Save draft
+    try {
+      localStorage.setItem(
+        "bp_attendee_draft",
+        JSON.stringify({ name, email, phone, slot: selectedSlot, attendeesCount })
+      );
+    } catch {}
 
-    if (typeof window !== "undefined") {
-      window.open(waUrl, "_blank");
+    if (totalPayableAmount <= 0) {
+      handleEnquireNow();
+      setIsSubmitting(false);
+      return;
     }
 
-    setIsSubmitting(false);
-    setIsSubmitted(true);
+    try {
+      const cleanPhone = phone.replace(/[^0-9]/g, "").slice(-10);
+      const exactReturnUrl =
+        typeof window !== "undefined"
+          ? `${window.location.origin}/events/${event.id}?order_id={order_id}`
+          : undefined;
+
+      const orderPayload = {
+        orderType: "event_booking",
+        eventId: event.id,
+        eventSlug: event.id,
+        eventTitle: event.title,
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        phone: cleanPhone,
+        attendeesCount: attendeesCount,
+        slot: selectedSlot || event.slots[0] || "Standard Slot",
+        amount: totalPayableAmount,
+        returnUrl: exactReturnUrl,
+        notes: `Event: ${event.title} | Slot: ${selectedSlot} | Attendees: ${attendeesCount}`,
+      };
+
+      const res = await fetch("/api/cashfree/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(orderPayload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to initialize payment gateway");
+      }
+
+      const { paymentSessionId, orderId, cashfreeEnv, paymentUrl } = data;
+      const CashfreeFactory = await loadCashfreeSdk();
+
+      if (paymentSessionId && CashfreeFactory) {
+        try {
+          const cashfree = CashfreeFactory({
+            mode: cashfreeEnv === "production" ? "production" : "sandbox",
+          });
+
+          cashfree
+            .checkout({
+              paymentSessionId,
+              redirectTarget: "_modal",
+            })
+            .then(async (result: any) => {
+              setIsSubmitting(false);
+
+              if (result?.error) {
+                setSubmitError(
+                  result.error.message ||
+                    "Payment was cancelled. Your seat is not reserved yet. Please review your details and click below to try again."
+                );
+              } else {
+                try {
+                  const vRes = await fetch(
+                    `/api/cashfree/verify-payment?order_id=${encodeURIComponent(orderId)}`
+                  );
+                  const vData = await vRes.json();
+                  if (vData.isPaid) {
+                    setIsPaidConfirmed(true);
+                    setIsSubmitted(true);
+                    setSubmitError(null);
+                  } else {
+                    setSubmitError(
+                      "Payment could not be verified yet. If money was debited, our team will confirm your seat promptly."
+                    );
+                  }
+                } catch {
+                  setIsSubmitted(true);
+                }
+              }
+            })
+            .catch((checkoutErr: any) => {
+              console.warn("Cashfree checkout error:", checkoutErr);
+              setIsSubmitting(false);
+              if (paymentUrl) {
+                window.location.href = paymentUrl;
+              } else {
+                setSubmitError("Failed to open payment modal. Please try again.");
+              }
+            });
+          return;
+        } catch (modalErr) {
+          console.warn("Cashfree modal launch error:", modalErr);
+        }
+      }
+
+      if (paymentUrl) {
+        window.location.href = paymentUrl;
+        return;
+      }
+
+      throw new Error("Unable to open payment gateway session");
+    } catch (err: any) {
+      console.error("Cashfree event payment error:", err);
+      setIsSubmitting(false);
+      setSubmitError(err.message || "Failed to connect to payment gateway. Please try again or use Enquire Now.");
+    }
   };
 
   const downloadCalendarFile = () => {
@@ -241,13 +469,25 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
   // Share Links
   const currentUrl = typeof window !== "undefined" ? window.location.href : `https://bharatplay.com/events/${event.id}`;
   const encodedUrl = encodeURIComponent(currentUrl);
-  const shareMessage = `🎲 *Join me at ${event.title}!* \n\nScreen-free serious games & tabletop systems thinking on ${event.formattedDate} (${event.time}) at ${event.venue}.\n\nReserve your spot here:\n${currentUrl}`;
+  const shareMessage = [
+    `🎲 *Join me for ${event.title}!*`,
+    ``,
+    `Experience screen-free serious tabletop games & hands-on systems thinking with Bharat Play:`,
+    ``,
+    `📅 *Date:* ${event.formattedDate}`,
+    `⏰ *Time:* ${event.time}`,
+    `📍 *Venue:* ${event.venue}${event.city && !event.venue.toLowerCase().includes(event.city.toLowerCase()) ? `, ${event.city}` : ""}`,
+    `🎟️ *Pass:* ${event.price}`,
+    ``,
+    `Reserve your spot here:`,
+    `👉 ${currentUrl}`,
+  ].join("\n");
   const encodedShareMessage = encodeURIComponent(shareMessage);
 
   const whatsappShareUrl = `https://api.whatsapp.com/send?text=${encodedShareMessage}`;
-  const twitterShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Excited for ${event.title} with @BharatPlay! 🎲 Hands-on serious tabletop gaming on ${event.formattedDate}. Reserve your pass:`)}&url=${encodedUrl}`;
+  const twitterShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Excited for ${event.title} with @BharatPlay! Hands-on serious tabletop gaming on ${event.formattedDate}. Reserve your pass:`)}&url=${encodedUrl}`;
   const linkedinShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
-  const telegramShareUrl = `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent(`🎲 ${event.title} - Bharat Play Session`)}`;
+  const telegramShareUrl = `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent(`${event.title} - Bharat Play Session`)}`;
   const emailShareUrl = `mailto:?subject=${encodeURIComponent(`Invitation: ${event.title} (${event.formattedDate})`)}&body=${encodeURIComponent(`Hi,\n\nI thought you'd love to join this session with Bharat Play:\n\n${event.title}\nDate: ${event.formattedDate} (${event.time})\nVenue: ${event.venue}\nAddress: ${event.venueAddress || event.venue + ", " + event.city}\n\nCheck out the full details and reserve your spot here:\n${currentUrl}\n\nHope to see you there!`)}`;
 
   return (
@@ -282,7 +522,7 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => {
@@ -290,18 +530,17 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                   window.dispatchEvent(new CustomEvent("open-events-calendar"));
                 }
               }}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-xs font-semibold transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1 text-slate-600 hover:text-orange-600 text-xs font-bold transition-colors cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-              <span>All Sessions</span>
+              <span>All Sessions →</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsShareOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-amber-200/80 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-slate-600 hover:text-orange-600 text-xs font-bold transition-colors cursor-pointer"
             >
-              <Share2 className="w-3.5 h-3.5 text-orange-500" />
+              <Share2 className="w-3.5 h-3.5" />
               <span>SHARE</span>
             </button>
           </div>
@@ -319,37 +558,26 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
           {/* =============================================================== */}
           <div className="lg:col-span-7 space-y-6">
 
-            {/* 1. HERO CARD: Saffron Border with Hard Shadow */}
+            {/* 1. HERO CARD */}
             <section
               className="bg-white rounded-[24px] border-2 border-[#C2410C] p-6 sm:p-8 relative overflow-hidden"
               style={{ boxShadow: "8px 8px 0px #C2410C" }}
             >
-              {/* Subtle Decorative Glow */}
-              <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-orange-100/40 via-amber-50/20 to-transparent rounded-full blur-xl pointer-events-none" />
-
-              {/* Badges Row - Matte Solid 3 Colors */}
-              <div className="flex flex-wrap items-center gap-2 mb-4 relative z-10">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C2410C] text-white text-xs font-bold tracking-wide">
-                  <span>🎲</span>
-                  <span>{event.category}</span>
-                </span>
-
-                {event.status === "conducted" ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 text-white text-xs font-bold tracking-wide">
-                    <CheckCircle2 className="w-3 h-3 text-slate-300" />
-                    <span>Concluded Session</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0C2444] text-white text-xs font-bold tracking-wide">
-                    <Sparkles className="w-3 h-3 text-amber-300" />
-                    <span>{event.badge || "Filling Fast"}</span>
-                  </span>
+              {/* Eyebrow Header (Clean, No AI Pills, No Unneeded Tags) */}
+              <div className="flex items-center gap-2 text-xs font-mono text-slate-500 uppercase tracking-wider mb-3">
+                {event.city && (
+                  <>
+                    <span className="font-bold text-[#0C2444]">{event.city}</span>
+                    <span className="text-slate-300">/</span>
+                  </>
                 )}
-
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#15803D] text-white text-xs font-bold">
-                  <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-                  <span>{event.price}</span>
-                </span>
+                <span>{event.formattedDate.split(",")[0]}</span>
+                {event.status === "conducted" && (
+                  <>
+                    <span className="text-slate-300">/</span>
+                    <span className="text-slate-600 font-bold">Concluded</span>
+                  </>
+                )}
               </div>
 
               {/* Big Partner Collaboration Header (Above title so text flows naturally below) */}
@@ -407,7 +635,7 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                 </div>
               )}
 
-              {/* Headline / Title (Full width below the logo) */}
+              {/* Headline / Title */}
               <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight mb-3 relative z-10">
                 {event.title}
               </h1>
@@ -417,84 +645,56 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                 {event.description}
               </p>
 
-              {/* 4 Compact Specs Badges - Solid Matte */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 relative z-10 pt-1">
-                <div className="p-2 sm:p-2.5 rounded-xl bg-white border-2 border-slate-200 text-center">
-                  <span className="text-[10px] font-bold text-[#C2410C] uppercase tracking-wider block font-mono">
-                    Date
+              {/* 4 Details Boxes — Clean Structured Boxes, No Word Truncation */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-slate-100 relative z-10">
+                <div className="p-3 sm:p-3.5 rounded-xl bg-[#FAF8F5] border border-amber-200/60 flex flex-col justify-center">
+                  <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block">
+                    DATE
                   </span>
-                  <span className="text-xs font-bold text-slate-900 block truncate">
-                    {event.formattedDate.split(",")[0]}
-                  </span>
-                </div>
-
-                <div className="p-2 sm:p-2.5 rounded-xl bg-white border-2 border-slate-200 text-center">
-                  <span className="text-[10px] font-bold text-[#0C2444] uppercase tracking-wider block font-mono">
-                    Duration
-                  </span>
-                  <span className="text-xs font-bold text-slate-900 block">
-                    {event.duration || "2 Hours"}
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 block mt-1 leading-snug">
+                    {event.formattedDate}
                   </span>
                 </div>
 
-                {isNov14Event ? (
-                  <div className="p-2 sm:p-2.5 rounded-xl bg-white border-2 border-slate-200 text-center">
-                    <span className="text-[9.5px] sm:text-[10px] font-bold text-[#15803D] uppercase tracking-tight sm:tracking-wider block font-mono flex items-center justify-center gap-1">
-                      <Utensils className="w-3 h-3 text-[#15803D] shrink-0" />
-                      <span className="truncate">Food &amp; Beverages</span>
-                    </span>
-                    <span className="text-xs font-bold text-slate-900 block truncate">
-                      ₹149 Included
-                    </span>
-                  </div>
-                ) : (
-                  <div className="p-2 sm:p-2.5 rounded-xl bg-white border-2 border-slate-200 text-center">
-                    <span className="text-[10px] font-bold text-[#15803D] uppercase tracking-wider block font-mono">
-                      Format
-                    </span>
-                    <span className="text-xs font-bold text-slate-900 block">
-                      Screen-Free
-                    </span>
-                  </div>
-                )}
-
-                <div className="p-2 sm:p-2.5 rounded-xl bg-white border-2 border-slate-200 text-center">
-                  <span className="text-[10px] font-bold text-[#0C2444] uppercase tracking-wider block font-mono">
-                    Audience
+                <div className="p-3 sm:p-3.5 rounded-xl bg-[#FAF8F5] border border-amber-200/60 flex flex-col justify-center">
+                  <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block">
+                    TIME
                   </span>
-                  <span className="text-xs font-bold text-slate-900 block truncate">
-                    {event.ageGroup || "Open for All"}
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 block mt-1 leading-snug">
+                    {event.duration || event.time}
+                  </span>
+                </div>
+
+                <div className="p-3 sm:p-3.5 rounded-xl bg-[#FAF8F5] border border-amber-200/60 flex flex-col justify-center">
+                  <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block">
+                    AGE
+                  </span>
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 block mt-1 leading-snug">
+                    {event.ageGroup || "All Ages"}
+                  </span>
+                </div>
+
+                <div className="p-3 sm:p-3.5 rounded-xl bg-[#FAF8F5] border border-amber-200/60 flex flex-col justify-center">
+                  <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block">
+                    VENUE
+                  </span>
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 block mt-1 leading-snug">
+                    {event.venue}
                   </span>
                 </div>
               </div>
 
               {/* Special Venue Privilege (Discount on Games) */}
               {event.venueDiscount && (
-                <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border-2 border-[#15803D] flex items-center gap-3 relative z-10">
-                  <span className="text-xl shrink-0">🎁</span>
-                  <div>
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#15803D] block">
-                      Special Venue Privilege
-                    </span>
-                    <p className="text-xs sm:text-sm font-bold text-emerald-950">
-                      {event.venueDiscount}
-                    </p>
-                  </div>
+                <div className="mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 font-medium relative z-10">
+                  🎁 {event.venueDiscount}
                 </div>
               )}
 
-              {/* Early Bird Ticketed Notice */}
+              {/* Early Bird Notice */}
               {event.isEarlyBird && (
-                <div className="mt-4 p-3.5 rounded-xl bg-orange-50 border-2 border-[#C2410C] flex items-center gap-3 relative z-10">
-                  <span className="text-xl shrink-0">🎟️</span>
-                  <div>
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#C2410C] block">
-                      Ticketed Session · Early Bird Reservations Open
-                    </span>
-                    <p className="text-xs sm:text-sm font-semibold text-orange-950">
-                      This is a ticketed and priced session (not free). Reserve now for early bird priority allocation before public fee confirmation!
-                    </p>
-                  </div>
+                <div className="mt-4 p-3 rounded-xl bg-orange-50 border border-orange-200 text-xs text-orange-950 font-medium relative z-10">
+                  🎟️ Early bird reservations open. Limited cohort capacity.
                 </div>
               )}
             </section>
@@ -662,7 +862,6 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
 
                 {/* Instagram Session Caption / Attribution */}
                 <div className="mt-4 p-3.5 rounded-xl bg-orange-50/70 border border-orange-200/60 flex items-start gap-3">
-                  <span className="text-xl shrink-0 mt-0.5">🎲</span>
                   <div className="text-xs text-slate-700 leading-relaxed">
                     <strong className="text-slate-900 block font-semibold mb-0.5">
                       Live from Bharat Play Experience Sessions
@@ -811,30 +1010,17 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
               {/* Top Header Strip */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block font-mono">
-                    {event.badge?.toLowerCase().includes("early bird")
-                      ? "EARLY BIRD ADMISSION"
-                      : event.price.toLowerCase().includes("free")
-                      ? "COMMUNITY ADMISSION"
-                      : "PASS ADMISSION"}
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block font-mono">
+                    ADMISSION
                   </span>
-                  <div className="flex items-baseline gap-2 mt-0.5">
+                  <div className="mt-0.5">
                     <span className="font-display text-2xl sm:text-3xl font-black text-[#0C2444]">
                       {event.price}
-                    </span>
-                    <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                      {event.badge || "Live Sessions"}
-                    </span>
-                  </div>
-                  <div className="mt-2.5">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border-2 border-emerald-500 text-emerald-950 font-mono text-[11px] font-black uppercase tracking-wider shadow-2xs">
-                      <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-                      <span>💵 PAY AT THE VENUE</span>
                     </span>
                   </div>
                 </div>
 
-                <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center text-2xl shadow-2xs shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-xl shrink-0">
                   🎟️
                 </div>
               </div>
@@ -854,8 +1040,8 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                 <div className="flex items-start gap-3 p-3 rounded-xl bg-[#FAF8F5] border border-amber-200/50">
                   <MapPin className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-slate-800 block truncate">{event.venue}</span>
-                    <span className="text-slate-500 text-[11px] truncate block">{event.venueAddress || event.city}</span>
+                    <span className="font-bold text-slate-800 block leading-snug">{event.venue}</span>
+                    <span className="text-slate-500 text-[11px] block mt-0.5">{event.venueAddress || event.city}</span>
                   </div>
                 </div>
 
@@ -943,17 +1129,16 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                       setIsSubmitting(false);
                       setIsBookingOpen(true);
                     }}
-                    className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-6 rounded-full bg-[#C2410C] hover:bg-[#a3360a] text-white font-display text-base font-bold shadow-xs hover:scale-[1.01] active:scale-[0.98] transition-all cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-6 rounded-full bg-[#C2410C] hover:bg-[#a3360a] text-white font-display text-base font-bold shadow-md shadow-orange-500/20 hover:scale-[1.01] active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <Ticket className="w-5 h-5 text-white" />
-                    <span>RESERVE YOUR SEAT</span>
-                    <span>🎉</span>
+                    <span>BOOK NOW</span>
                   </button>
 
                   {/* Sub-text reassurance */}
-                  <div className="mt-3.5 text-center">
-                    <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
-                      <span>⚡</span> Instant seat reservation confirmation via WhatsApp
+                  <div className="mt-3 text-center">
+                    <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1.5 font-mono">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Instant online reservation &amp; seat confirmation
                     </p>
                   </div>
                 </>
@@ -1009,21 +1194,34 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
         {/* =============================================================== */}
         {otherEvents && otherEvents.length > 0 && (
           <div className="mt-12 pt-8 border-t border-amber-200/60">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900">
-                Other Upcoming Sessions
-              </h3>
-              <button
-                type="button"
-                onClick={() => {
-                  if (typeof window !== "undefined") {
-                    window.dispatchEvent(new CustomEvent("open-events-calendar"));
-                  }
-                }}
-                className="text-xs font-bold text-orange-600 hover:text-orange-700 uppercase font-mono cursor-pointer"
-              >
-                View Full Calendar →
-              </button>
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <div>
+                <span className="text-[11px] font-mono font-bold uppercase text-orange-600 block mb-0.5">
+                  COMMUNITY SCHEDULE
+                </span>
+                <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900">
+                  Other Upcoming Sessions (Aligned by Time)
+                </h3>
+              </div>
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/events"
+                  className="text-xs font-bold text-[#0C2444] hover:text-orange-600 uppercase font-mono transition-colors"
+                >
+                  All Events Schedule →
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(new CustomEvent("open-events-calendar"));
+                    }
+                  }}
+                  className="text-xs font-bold text-orange-600 hover:text-orange-700 uppercase font-mono cursor-pointer"
+                >
+                  Calendar View
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -1034,20 +1232,37 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                   className="p-4 rounded-2xl bg-white border border-amber-200/80 hover:border-[#0C2444] transition-all hover:-translate-y-0.5 shadow-2xs group flex flex-col justify-between"
                 >
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-orange-600 block mb-1">
-                      {other.formattedDate.split(",")[0]} · {other.time}
-                    </span>
+                    {/* Aligned Time & Date Header */}
+                    <div className="flex items-center justify-between gap-1.5 mb-2.5">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0C2444] text-white text-[10px] font-mono font-bold">
+                        <Clock className="w-3 h-3 text-amber-300" />
+                        <span>{other.time}</span>
+                      </span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-orange-600 font-mono">
+                        {other.formattedDate.split(",")[0]}
+                      </span>
+                    </div>
+
                     <h4 className="font-display text-sm font-bold text-slate-900 group-hover:text-orange-600 transition-colors leading-snug mb-1">
                       {other.title}
                     </h4>
+
+                    <div className="text-[11px] font-medium text-slate-500 mb-1.5 flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-orange-500 shrink-0" />
+                      <span className="truncate">{other.venue}</span>
+                    </div>
+
                     <p className="text-xs text-slate-500 line-clamp-2">
                       {other.description}
                     </p>
                   </div>
+
                   <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#0C2444]">{other.price}</span>
+                    <span className="font-bold text-[#0C2444]">
+                      {other.price.includes("649") ? "₹649" : other.price}
+                    </span>
                     <span className="text-orange-600 font-semibold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                      Details <ChevronRight className="w-3 h-3" />
+                      Reserve Seat <ChevronRight className="w-3 h-3" />
                     </span>
                   </div>
                 </Link>
@@ -1093,8 +1308,8 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                   {/* Navy Blue Header */}
                   <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-gradient-to-r from-[#0C2444] via-[#13335c] to-[#0C2444] text-white flex items-center justify-between">
                     <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-3">
-                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/10 backdrop-blur-sm text-sky-300 flex items-center justify-center text-lg sm:text-xl shadow-xs border border-white/15 shrink-0">
-                        🎲
+                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 text-sky-300 flex items-center justify-center shrink-0">
+                        <Ticket className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
                         <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-200 block">
@@ -1121,7 +1336,7 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                   </div>
 
                   {/* Form */}
-                  <form onSubmit={handleBookNow} className="p-4 sm:p-6 space-y-3.5 sm:space-y-4">
+                  <form onSubmit={handleCashfreePayNow} className="p-4 sm:p-6 space-y-3.5 sm:space-y-4">
                     {/* Full Name - John Doe placeholder */}
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
@@ -1286,7 +1501,7 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                       )}
                     </div>
 
-                    {/* Pricing Breakdown & WhatsApp Callout */}
+                    {/* Pricing Breakdown & Cashfree Gateway Reassurance */}
                     {(isNov14Event || (!event.price.toLowerCase().includes("free") && parseInt(event.price.replace(/[^0-9]/g, "")) > 0)) && (
                       <div className="p-4 rounded-2xl bg-[#FAFDF9] border-2 border-emerald-500/70 shadow-xs space-y-2.5">
                         <div className="flex items-center justify-between font-bold text-slate-900 border-b border-emerald-100 pb-2">
@@ -1295,17 +1510,17 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                           </span>
                           <div className="flex items-center gap-2">
                             <span className="font-display text-lg sm:text-xl text-[#0C2444] font-black">
-                              ₹{isNov14Event ? attendeesCount * 649 : attendeesCount * (parseInt(event.price.replace(/[^0-9]/g, "")) || 649)}
+                              ₹{totalPayableAmount}
                             </span>
                             <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono text-[10px] font-black uppercase tracking-wider">
-                              PAY AT VENUE
+                              SECURE CHECKOUT
                             </span>
                           </div>
                         </div>
 
                         <p className="text-[11px] text-emerald-900 font-semibold flex items-center gap-1.5">
-                          <span>💵</span>
-                          <span>No advance payment needed — pay directly at the venue cafe upon arrival.</span>
+                          <Lock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <span>Pay online instantly via UPI, Cards &amp; NetBanking or enquire directly.</span>
                         </p>
 
                         {isNov14Event && (
@@ -1313,11 +1528,6 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                             ✨ ₹{attendeesCount * 500} workshop + <strong className="text-emerald-700">₹{attendeesCount * 149} redeemable on Food &amp; Beverages at cafe</strong>!
                           </p>
                         )}
-
-                        <p className="text-[11px] text-emerald-700 flex items-center gap-1.5 pt-0.5">
-                          <MessageCircle className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
-                          <span>Details will be sent directly to our team via WhatsApp to confirm your table.</span>
-                        </p>
                       </div>
                     )}
 
@@ -1329,25 +1539,51 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                       </div>
                     )}
 
-                    {/* Book Now Submit Button */}
-                    <div className="pt-2">
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="w-full inline-flex items-center justify-center gap-2.5 bg-[#25D366] hover:bg-[#20ba59] active:scale-[0.99] text-white font-display text-sm sm:text-base font-bold py-3.5 sm:py-4 px-4 sm:px-6 rounded-full shadow-lg shadow-[#25D366]/25 hover:shadow-[#25D366]/40 transition-all cursor-pointer text-center disabled:opacity-75 disabled:cursor-not-allowed"
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 text-white animate-spin shrink-0" />
-                            <span className="leading-tight">CONNECTING TO WHATSAPP...</span>
-                          </>
-                        ) : (
-                          <>
-                            <MessageCircle className="w-5 h-5 text-white shrink-0" />
-                            <span className="leading-tight">RESERVE YOUR SEAT</span>
-                          </>
-                        )}
-                      </button>
+                    {/* TWO BUTTONS: PAY NOW (CASHFREE) & ENQUIRE NOW (WHATSAPP) */}
+                    <div className="pt-2 space-y-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button
+                          type="submit"
+                          disabled={isSubmitting || isEnquiring}
+                          className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-display text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-md shadow-orange-500/25 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <Loader2 className="w-4 h-4 text-white animate-spin shrink-0" />
+                              <span>PROCESSING...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Lock className="w-4 h-4 text-amber-200" />
+                              <span>PAY ₹{totalPayableAmount} NOW</span>
+                            </>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleEnquireNow}
+                          disabled={isSubmitting || isEnquiring}
+                          className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-full bg-white hover:bg-slate-50 text-[#0C2444] border-2 border-[#0C2444] font-display text-xs sm:text-sm font-bold uppercase tracking-wider transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer shadow-xs"
+                        >
+                          {isEnquiring ? (
+                            <>
+                              <Loader2 className="w-4 h-4 text-[#25D366] animate-spin shrink-0" />
+                              <span>SAVING &amp; OPENING...</span>
+                            </>
+                          ) : (
+                            <>
+                              <MessageCircle className="w-4 h-4 text-[#25D366]" />
+                              <span>ENQUIRE NOW</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-center gap-2 text-[10px] sm:text-[11px] font-mono text-slate-500 text-center">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span>Instant seat confirmation · 100% Secure Encrypted Online Checkout</span>
+                      </div>
                     </div>
                   </form>
                 </div>
@@ -1373,25 +1609,39 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                     initial={{ scale: 0, rotate: -25 }}
                     animate={{ scale: 1, rotate: 0 }}
                     transition={{ type: "spring", duration: 0.5, bounce: 0.35 }}
-                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-emerald-100 text-[#15803D] flex items-center justify-center mx-auto mb-3.5 border-2 border-emerald-500 shadow-md text-2xl sm:text-3xl"
+                    className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center mx-auto mb-3.5 border-2 shadow-md text-2xl sm:text-3xl ${
+                      isPaidConfirmed
+                        ? "bg-emerald-100 text-[#15803D] border-emerald-500"
+                        : "bg-amber-100 text-amber-800 border-amber-500"
+                    }`}
                   >
-                    🎉
+                    {isPaidConfirmed ? "🎉" : "📋"}
                   </motion.div>
 
-                  <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#15803D] mb-2 font-mono">
-                    SEAT RESERVATION CONFIRMED
+                  <span
+                    className={`inline-block px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-2 font-mono ${
+                      isPaidConfirmed
+                        ? "bg-emerald-50 border border-emerald-200 text-[#15803D]"
+                        : "bg-amber-50 border border-amber-300 text-amber-800"
+                    }`}
+                  >
+                    {isPaidConfirmed
+                      ? "SEAT RESERVATION CONFIRMED · PAID"
+                      : "ENQUIRY RECORDED · NOT PAID"}
                   </span>
 
                   <h3 className="font-display text-2xl sm:text-3xl font-black text-slate-900 mb-2">
-                    Thank You, {name}! 🎉
+                    {isPaidConfirmed ? `Thank You, ${name}! 🎉` : `Enquiry Details Received, ${name}!`}
                   </h3>
 
                   <p className="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto mb-5 leading-relaxed">
-                    Your reservation details have been securely recorded with our team. We look forward to hosting you for an unforgettable tabletop experience!
+                    {isPaidConfirmed
+                      ? "Your online payment has been verified and your seat is officially confirmed. We look forward to hosting you for an unforgettable tabletop experience!"
+                      : "Your enquiry details have been recorded with our team. Since online payment was not made, your status is NOT PAID. You can pay at the venue upon arrival or complete online payment anytime."}
                   </p>
 
                   {/* Ticket Receipt Summary */}
-                  <div className="bg-[#FAFDF9] border border-emerald-200/90 rounded-2xl p-4 sm:p-5 mb-6 text-left text-xs space-y-2.5 shadow-xs">
+                  <div className="bg-[#FAFDF9] border border-emerald-200/90 rounded-2xl p-4 sm:p-5 mb-5 text-left text-xs space-y-2.5 shadow-xs">
                     <div className="flex justify-between items-center pb-2 border-b border-emerald-100">
                       <span className="text-slate-400 uppercase font-semibold text-[11px]">Event</span>
                       <span className="font-bold text-slate-900 text-right truncate max-w-[200px] sm:max-w-xs">{cleanEventTitle}</span>
@@ -1446,7 +1696,35 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                       <span className="text-slate-400 uppercase font-semibold text-[11px]">Attendee</span>
                       <span className="font-bold text-slate-900">{name} ({phone})</span>
                     </div>
+
+                    <div className="flex justify-between items-center pt-2 border-t border-emerald-100">
+                      <span className="text-slate-400 uppercase font-semibold text-[11px]">Payment Status</span>
+                      {isPaidConfirmed ? (
+                        <span className="font-mono text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2.5 py-0.5 rounded-md">
+                          ✓ PAID (₹{totalPayableAmount})
+                        </span>
+                      ) : (
+                        <span className="font-mono text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2.5 py-0.5 rounded-md">
+                          ● NOT PAID (Enquiry / Pay at Venue)
+                        </span>
+                      )}
+                    </div>
                   </div>
+
+                  {!isPaidConfirmed && totalPayableAmount > 0 && (
+                    <div className="mb-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsSubmitted(false);
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#C2410C] hover:bg-[#a3360a] text-white font-display text-xs font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer"
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>Pay ₹{totalPayableAmount} Online Now</span>
+                      </button>
+                    </div>
+                  )}
 
                   {/* Close Button Only */}
                   <button
@@ -1784,10 +2062,10 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
               setIsSubmitting(false);
               setIsBookingOpen(true);
             }}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0C2444] hover:bg-[#13335c] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#C2410C] hover:bg-[#a3360a] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
           >
-            <Ticket className="w-4 h-4 text-sky-300" />
-            <span>RESERVE YOUR SEAT</span>
+            <Ticket className="w-4 h-4 text-white" />
+            <span>BOOK NOW</span>
           </button>
         </div>
       </div>

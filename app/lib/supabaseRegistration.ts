@@ -74,7 +74,13 @@ export async function saveRegistrationToSupabase(payload: RegistrationPayload) {
   } = payload;
 
   const cleanPhone = phone.replace(/[^0-9]/g, "").slice(-10);
-  const isGameOrder = orderType === "game_purchase" || Boolean(productName) || Boolean(deliveryAddress);
+  
+  // Strictly determine if this is an Event Registration or a Game Order
+  const isEventRegistration =
+    orderType === "event_booking" ||
+    Boolean(eventTitle && !deliveryAddress) ||
+    Boolean(slot && !deliveryAddress && !productName?.toLowerCase().includes("box") && !productName?.toLowerCase().includes("package"));
+  const isGameOrder = !isEventRegistration;
 
   const formattedAddress = deliveryAddress
     ? [
@@ -90,11 +96,11 @@ export async function saveRegistrationToSupabase(payload: RegistrationPayload) {
     : null;
 
   const detailsNotes = [
-    isGameOrder ? `Bharat Play Game Order Details:` : `Bharat Play Reservation Details:`,
+    isGameOrder ? `Bharat Play Game Order Details:` : `Bharat Play Event Registration Details:`,
     productName ? `• Product: ${productName}` : null,
     eventTitle ? `• Event/Title: ${eventTitle}` : null,
-    isGameOrder ? `• Units/Quantity: ${members}` : `• Members: ${members}`,
-    isGameOrder ? `• Delivery Type: ${slot || "Physical Delivery"}` : `• Chosen Slot: ${slot}`,
+    isGameOrder ? `• Units/Quantity: ${members}` : `• Members/Seats: ${members}`,
+    isGameOrder ? `• Delivery Type: ${slot || "Physical Delivery"}` : `• Event Slot: ${slot}`,
     formattedAddress ? `• Delivery Address: ${formattedAddress}` : null,
     `• Total Amount: ₹${totalPayable}`,
     `• Payment Status: ${paymentStatus}`,
@@ -126,11 +132,17 @@ export async function saveRegistrationToSupabase(payload: RegistrationPayload) {
           orderId,
           paymentId,
           notes: detailsNotes,
-          source: source || (isGameOrder ? "City Runners Order - Cashfree" : "Bharat Play Booking Form"),
+          source: source || (isGameOrder ? "City Runners Order - Online" : "Bharat Play Event Registration"),
           deliveryAddress: formattedAddress,
           shippingAddress: deliveryAddress,
-          productName: productName || (isGameOrder ? "City Runners Board Game" : undefined),
+          productName: isGameOrder ? (productName || "City Runners Board Game") : undefined,
+          eventTitle: isEventRegistration ? (eventTitle || "Bharat Play Event") : undefined,
           orderType: isGameOrder ? "game_purchase" : "event_booking",
+          type: isGameOrder ? "order" : "registration",
+          category: isGameOrder ? "order" : "registration",
+          entityType: isGameOrder ? "order" : "registration",
+          destination: isGameOrder ? "orders" : "registrations",
+          module: isGameOrder ? "orders" : "registrations",
         }),
       });
 
@@ -186,14 +198,14 @@ export async function updatePaymentStatusInSupabase(
           phone: cleanPhone,
           orderId,
           paymentId,
-          paymentMethod: paymentMethod || "Cashfree",
+          paymentMethod: paymentMethod || "Online Payment",
           paymentStatus: "PAID",
           status: "PAID",
           totalPayable: amount,
           orderType: "game_purchase",
           productName: productName || "City Runners Board Game",
-          source: "Paid via Cashfree",
-          notes: `PAYMENT STATUS: PAID (Verified via Cashfree) | Ref: ${orderId || paymentId} | Method: ${paymentMethod || "Cashfree"}`,
+          source: "Paid Online",
+          notes: `PAYMENT STATUS: PAID (Verified Online) | Ref: ${orderId || paymentId} | Method: ${paymentMethod || "Online Payment"}`,
         }),
       });
     } catch (err) {

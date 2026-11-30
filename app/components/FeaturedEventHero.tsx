@@ -452,15 +452,14 @@ export default function FeaturedEventHero() {
                         <ArrowRight className="w-4 h-4 transform group-hover/btn:translate-x-1 transition-transform" />
                       </Link>
 
-                      <button
-                        type="button"
-                        onClick={openCalendar}
-                        title="View All Dates on Calendar"
+                      <Link
+                        href="/events"
+                        title="View All Events & Workshops Schedule"
                         className="inline-flex items-center justify-center gap-1.5 px-4 py-3.5 border border-slate-300 hover:border-[#0C2444] text-slate-800 bg-white hover:bg-slate-50 rounded-full text-xs font-bold transition-colors cursor-pointer shadow-xs shrink-0"
                       >
                         <CalendarIcon className="w-4 h-4 text-[#0C2444]" />
-                        <span className="hidden sm:inline">Calendar</span>
-                      </button>
+                        <span className="hidden sm:inline">All Events</span>
+                      </Link>
                     </div>
                   </motion.div>
                 </div>

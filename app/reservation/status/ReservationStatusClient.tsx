@@ -36,10 +36,17 @@ interface PaymentDetails {
     eventTitle?: string;
     slot?: string;
     attendeesCount?: string;
+    type?: string;
+    status?: string;
+    [key: string]: any;
   };
   purpose?: string;
   paymentUrl?: string | null;
   createdAt?: string;
+  orderType?: string;
+  isGameOrder?: boolean;
+  isEventRegistration?: boolean;
+  targetPage?: string;
 }
 
 export default function ReservationStatusClient() {
@@ -74,6 +81,10 @@ export default function ReservationStatusClient() {
     )
       .then((res) => res.json())
       .then((json) => {
+        if (json.isGameOrder || json.orderType === "game_purchase") {
+          window.location.href = `/checkout?order_id=${encodeURIComponent(linkId || orderId)}`;
+          return;
+        }
         if (json.error) {
           setError(json.error || "Unable to verify reservation details.");
         } else {
@@ -99,6 +110,10 @@ export default function ReservationStatusClient() {
       .then((res) => res.json())
       .then((json) => {
         if (!isMounted) return;
+        if (json.isGameOrder || json.orderType === "game_purchase") {
+          window.location.href = `/checkout?order_id=${encodeURIComponent(linkId || orderId)}`;
+          return;
+        }
         if (json.error) {
           setError(json.error);
         } else {
@@ -154,7 +169,22 @@ export default function ReservationStatusClient() {
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-slate-800 pt-28 sm:pt-32 pb-20 selection:bg-orange-500 selection:text-white px-4">
       <div className="max-w-2xl mx-auto">
-        {loading ? (
+        {data?.isGameOrder || data?.orderType === "game_purchase" ? (
+          <div className="bg-white border-2 border-[#0C2444] rounded-[24px] p-8 sm:p-12 text-center shadow-lg sm:[box-shadow:10px_10px_0px_#0C2444]">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-brand-navy mb-3">
+              Board Game Order Detected
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium mb-6 max-w-md mx-auto">
+              This order reference belongs to a physical board game purchase, not an event registration. Redirecting you to the Orders page...
+            </p>
+            <Link
+              href={`/checkout?order_id=${encodeURIComponent(data?.linkId || linkId || orderId)}`}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#0C2444] text-white font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#13335c] transition-all"
+            >
+              <span>View Order on Orders Page &rarr;</span>
+            </Link>
+          </div>
+        ) : loading ? (
           <div className="bg-white border-2 border-[#0C2444] rounded-[24px] p-8 sm:p-12 text-center shadow-lg sm:[box-shadow:10px_10px_0px_#0C2444]">
             <div className="w-12 h-12 border-4 border-[#0C2444] border-t-transparent rounded-full animate-spin mx-auto mb-5" />
             <h2 className="font-display text-xl sm:text-2xl font-bold text-brand-navy mb-2">
@@ -223,9 +253,11 @@ export default function ReservationStatusClient() {
                   <div className="font-display text-2xl sm:text-3xl font-black text-[#0C2444]">
                     ₹{data?.amountPaid || data?.amount}
                   </div>
-                  <span className="font-mono text-[10px] text-emerald-700 font-semibold">
-                    ✓ Verified &amp; Secure
-                  </span>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2.5 py-0.5 rounded-full">
+                      ✓ Status: PAID
+                    </span>
+                  </div>
                 </div>
                 <div className="text-right">
                   <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
@@ -352,9 +384,11 @@ export default function ReservationStatusClient() {
                   <div className="font-display text-2xl sm:text-3xl font-black text-rose-700">
                     ₹{data?.amount || 649}
                   </div>
-                  <span className="font-mono text-[10px] text-rose-600 font-semibold block mt-0.5">
-                    Status: {data?.status === "ACTIVE" ? "Pending / Awaiting Payment" : data?.status}
-                  </span>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-rose-800 bg-rose-100 border border-rose-300 px-2.5 py-0.5 rounded-full">
+                      ● Status: NOT PAID {data?.notes?.type === "enquiry" ? "(Enquiry / Pay at Venue)" : "(Payment Incomplete)"}
+                    </span>
+                  </div>
                 </div>
                 <div className="text-right">
                   <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 block">

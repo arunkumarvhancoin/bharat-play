@@ -37,6 +37,7 @@ export default function Footer() {
               <h3 className="font-mono text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-3">SITEMAP</h3>
               <Link href="/games" className="text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm">Games</Link>
               <Link href="/programs" className="text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm">Programs</Link>
+              <Link href="/events" className="text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm">Events</Link>
               <button 
                 type="button" 
                 onClick={() => {
