@@ -162,9 +162,10 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
 
   // Calculate pricing
   const perPax = parseInt(event.price.replace(/[^0-9]/g, "")) || 649;
+  const isFreeEvent = event.price.toLowerCase().includes("free");
   const totalPayableAmount = isNov14Event
     ? attendeesCount * 649
-    : event.price.toLowerCase().includes("free")
+    : isFreeEvent
     ? 0
     : attendeesCount * perPax;
 
@@ -293,9 +294,39 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
       );
     } catch {}
 
-    if (totalPayableAmount <= 0) {
-      handleEnquireNow();
-      setIsSubmitting(false);
+    // If entry is FREE, no payment gateway is needed -> directly confirm registration & record in CRM
+    if (isFreeEvent || totalPayableAmount <= 0) {
+      try {
+        const cleanPhone = phone.replace(/[^0-9]/g, "").slice(-10);
+        const activeSlot = selectedSlot || event.slots[0] || "Standard Slot";
+        const orderId = `bp_free_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+        await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fullName: name.trim(),
+            email: email.trim().toLowerCase(),
+            phone: cleanPhone,
+            members: attendeesCount === 1 ? "1 Member (Solo)" : `${attendeesCount} Members (Group)`,
+            slot: activeSlot,
+            totalPayable: 0,
+            paymentStatus: "PAID",
+            orderId,
+            eventTitle: `${event.title} (${event.formattedDate})`,
+            source: `Free Event Registration - ${event.title}`,
+            orderType: "event_booking",
+          }),
+        });
+
+        setIsPaidConfirmed(true);
+        setIsSubmitted(true);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Failed to complete free registration";
+        setSubmitError(msg);
+      } finally {
+        setIsSubmitting(false);
+      }
       return;
     }
 
@@ -1501,8 +1532,22 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                       )}
                     </div>
 
-                    {/* Pricing Breakdown & Cashfree Gateway Reassurance */}
-                    {(isNov14Event || (!event.price.toLowerCase().includes("free") && parseInt(event.price.replace(/[^0-9]/g, "")) > 0)) && (
+                    {/* Pricing Breakdown & Free Entry / Gateway Reassurance */}
+                    {isFreeEvent ? (
+                      <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FAFDF9] border-2 border-emerald-500/70 shadow-xs flex items-center justify-between gap-3">
+                        <div>
+                          <span className="text-[10px] sm:text-[11px] uppercase tracking-wider font-mono text-emerald-800 font-bold block">
+                            REGISTRATION FEE
+                          </span>
+                          <span className="font-display text-xl sm:text-2xl text-emerald-700 font-black">
+                            FREE ENTRY
+                          </span>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-mono text-[10px] sm:text-xs font-bold border border-emerald-300">
+                          ✓ No Payment Needed
+                        </span>
+                      </div>
+                    ) : (
                       <div className="p-4 rounded-2xl bg-[#FAFDF9] border-2 border-emerald-500/70 shadow-xs space-y-2.5">
                         <div className="flex items-center justify-between font-bold text-slate-900 border-b border-emerald-100 pb-2">
                           <span className="text-[11px] sm:text-xs uppercase tracking-wider font-mono text-emerald-800 font-bold">
@@ -1539,7 +1584,10 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                       </div>
                     )}
 
-                    {/* TWO BUTTONS: PAY NOW (CASHFREE) & ENQUIRE NOW (WHATSAPP) */}
+                    {/* TWO BUTTONS: 
+                        IF FREE: REGISTER NOW & ENQUIRE
+                        IF PAID: PAY ₹{totalPayableAmount} NOW & ENQUIRE NOW
+                    */}
                     <div className="pt-2 space-y-2.5">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <button
@@ -1550,7 +1598,12 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                           {isSubmitting ? (
                             <>
                               <Loader2 className="w-4 h-4 text-white animate-spin shrink-0" />
-                              <span>PROCESSING...</span>
+                              <span>{isFreeEvent ? "REGISTERING..." : "PROCESSING..."}</span>
+                            </>
+                          ) : isFreeEvent ? (
+                            <>
+                              <Ticket className="w-4 h-4 text-amber-200" />
+                              <span>REGISTER NOW</span>
                             </>
                           ) : (
                             <>
@@ -1574,7 +1627,7 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                           ) : (
                             <>
                               <MessageCircle className="w-4 h-4 text-[#25D366]" />
-                              <span>ENQUIRE NOW</span>
+                              <span>{isFreeEvent ? "ENQUIRE" : "ENQUIRE NOW"}</span>
                             </>
                           )}
                         </button>
@@ -1582,7 +1635,11 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
 
                       <div className="flex items-center justify-center gap-2 text-[10px] sm:text-[11px] font-mono text-slate-500 text-center">
                         <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>Instant seat confirmation · 100% Secure Encrypted Online Checkout</span>
+                        <span>
+                          {isFreeEvent
+                            ? "Free Entry · Instant seat confirmation"
+                            : "Instant seat confirmation · 100% Secure Encrypted Online Checkout"}
+                        </span>
                       </div>
                     </div>
                   </form>
@@ -1620,22 +1677,30 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
 
                   <span
                     className={`inline-block px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-2 font-mono ${
-                      isPaidConfirmed
+                      isFreeEvent || isPaidConfirmed
                         ? "bg-emerald-50 border border-emerald-200 text-[#15803D]"
                         : "bg-amber-50 border border-amber-300 text-amber-800"
                     }`}
                   >
-                    {isPaidConfirmed
+                    {isFreeEvent
+                      ? "FREE SEAT CONFIRMED · REGISTERED"
+                      : isPaidConfirmed
                       ? "SEAT RESERVATION CONFIRMED · PAID"
                       : "ENQUIRY RECORDED · NOT PAID"}
                   </span>
 
                   <h3 className="font-display text-2xl sm:text-3xl font-black text-slate-900 mb-2">
-                    {isPaidConfirmed ? `Thank You, ${name}! 🎉` : `Enquiry Details Received, ${name}!`}
+                    {isFreeEvent
+                      ? `Registration Confirmed, ${name}! 🎉`
+                      : isPaidConfirmed
+                      ? `Thank You, ${name}! 🎉`
+                      : `Enquiry Details Received, ${name}!`}
                   </h3>
 
                   <p className="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto mb-5 leading-relaxed">
-                    {isPaidConfirmed
+                    {isFreeEvent
+                      ? "Your free seat has been officially registered! We look forward to hosting you for an engaging tabletop experience."
+                      : isPaidConfirmed
                       ? "Your online payment has been verified and your seat is officially confirmed. We look forward to hosting you for an unforgettable tabletop experience!"
                       : "Your enquiry details have been recorded with our team. Since online payment was not made, your status is NOT PAID. You can pay at the venue upon arrival or complete online payment anytime."}
                   </p>
@@ -1664,6 +1729,15 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                         <span className="text-slate-400 uppercase font-semibold text-[11px]">Amount</span>
                         <span className="font-bold text-[#15803D] text-right">
                           ₹{attendeesCount * 649} (₹{attendeesCount * 500} + ₹{attendeesCount * 149} Food &amp; Beverages)
+                        </span>
+                      </div>
+                    )}
+
+                    {isFreeEvent && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-slate-400 uppercase font-semibold text-[11px]">Fee</span>
+                        <span className="font-bold text-emerald-700 text-right">
+                          FREE ENTRY (No Payment Required)
                         </span>
                       </div>
                     )}
