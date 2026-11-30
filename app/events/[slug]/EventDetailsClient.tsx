@@ -209,30 +209,26 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
     const activeSlot = selectedSlot || event.slots[0] || "Standard Slot";
     const orderId = `bp_enq_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
-    // Save lead/enquiry directly to CRM (Supabase + Niral CRM Webhook)
-    try {
-      await fetch("/api/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullName: name.trim(),
-          email: email.trim().toLowerCase(),
-          phone: cleanPhone,
-          members: attendeesCount === 1 ? "1 Member (Solo)" : `${attendeesCount} Members (Group)`,
-          slot: activeSlot,
-          totalPayable: totalPayableAmount,
-          paymentStatus: "NOT PAID",
-          orderId,
-          eventTitle: `${event.title} (${event.formattedDate})`,
-          source: `Event WhatsApp Enquiry - ${event.title}`,
-          orderType: "event_booking",
-        }),
-      });
-    } catch (crmErr) {
-      console.warn("CRM lead sync notice on enquiry:", crmErr);
-    } finally {
-      setIsEnquiring(false);
-    }
+    // Save lead/enquiry to CRM in the background (non-blocking for instant UX)
+    fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        fullName: name.trim(),
+        email: email.trim().toLowerCase(),
+        phone: cleanPhone,
+        members: attendeesCount === 1 ? "1 Member (Solo)" : `${attendeesCount} Members (Group)`,
+        slot: activeSlot,
+        totalPayable: totalPayableAmount,
+        paymentStatus: "NOT PAID",
+        orderId,
+        eventTitle: `${event.title} (${event.formattedDate})`,
+        source: `Event WhatsApp Enquiry - ${event.title}`,
+        orderType: "event_booking",
+      }),
+    }).catch((crmErr) => console.warn("CRM lead sync notice on enquiry:", crmErr));
+    setIsEnquiring(false);
 
     const venueDisplay = `${event.venue}${
       event.city && !event.venue.toLowerCase().includes(event.city.toLowerCase())
@@ -294,39 +290,34 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
       );
     } catch {}
 
-    // If entry is FREE, no payment gateway is needed -> directly confirm registration & record in CRM
+    // If entry is FREE, no payment gateway is needed -> directly confirm registration & sync CRM in background
     if (isFreeEvent || totalPayableAmount <= 0) {
-      try {
-        const cleanPhone = phone.replace(/[^0-9]/g, "").slice(-10);
-        const activeSlot = selectedSlot || event.slots[0] || "Standard Slot";
-        const orderId = `bp_free_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const cleanPhone = phone.replace(/[^0-9]/g, "").slice(-10);
+      const activeSlot = selectedSlot || event.slots[0] || "Standard Slot";
+      const orderId = `bp_free_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
-        await fetch("/api/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fullName: name.trim(),
-            email: email.trim().toLowerCase(),
-            phone: cleanPhone,
-            members: attendeesCount === 1 ? "1 Member (Solo)" : `${attendeesCount} Members (Group)`,
-            slot: activeSlot,
-            totalPayable: 0,
-            paymentStatus: "PAID",
-            orderId,
-            eventTitle: `${event.title} (${event.formattedDate})`,
-            source: `Free Event Registration - ${event.title}`,
-            orderType: "event_booking",
-          }),
-        });
+      fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          fullName: name.trim(),
+          email: email.trim().toLowerCase(),
+          phone: cleanPhone,
+          members: attendeesCount === 1 ? "1 Member (Solo)" : `${attendeesCount} Members (Group)`,
+          slot: activeSlot,
+          totalPayable: 0,
+          paymentStatus: "PAID",
+          orderId,
+          eventTitle: `${event.title} (${event.formattedDate})`,
+          source: `Free Event Registration - ${event.title}`,
+          orderType: "event_booking",
+        }),
+      }).catch((err) => console.warn("Free registration CRM sync notice:", err));
 
-        setIsPaidConfirmed(true);
-        setIsSubmitted(true);
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Failed to complete free registration";
-        setSubmitError(msg);
-      } finally {
-        setIsSubmitting(false);
-      }
+      setIsPaidConfirmed(true);
+      setIsSubmitted(true);
+      setIsSubmitting(false);
       return;
     }
 

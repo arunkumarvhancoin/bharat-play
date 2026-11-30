@@ -116,45 +116,49 @@ export async function saveRegistrationToSupabase(payload: RegistrationPayload) {
   let leadId: string | null = orderId || null;
   let dispatchedSuccess = false;
 
-  for (const crmApiUrl of crmUrls) {
-    try {
+  const payloadBody = JSON.stringify({
+    fullName: fullName.trim(),
+    email: email.trim(),
+    phone: cleanPhone,
+    members,
+    slot,
+    totalPayable,
+    paymentStatus,
+    orderId,
+    paymentId,
+    notes: detailsNotes,
+    source: source || (isGameOrder ? "City Runners Order - Online" : "Bharat Play Event Registration"),
+    deliveryAddress: formattedAddress,
+    shippingAddress: deliveryAddress,
+    productName: isGameOrder ? (productName || "City Runners Board Game") : undefined,
+    eventTitle: isEventRegistration ? (eventTitle || "Bharat Play Event") : undefined,
+    orderType: isGameOrder ? "game_purchase" : "event_booking",
+    type: isGameOrder ? "order" : "registration",
+    category: isGameOrder ? "order" : "registration",
+    entityType: isGameOrder ? "order" : "registration",
+    destination: isGameOrder ? "orders" : "registrations",
+    module: isGameOrder ? "orders" : "registrations",
+  });
+
+  const results = await Promise.allSettled(
+    crmUrls.map(async (crmApiUrl) => {
       const res = await fetch(crmApiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullName: fullName.trim(),
-          email: email.trim(),
-          phone: cleanPhone,
-          members,
-          slot,
-          totalPayable,
-          paymentStatus,
-          orderId,
-          paymentId,
-          notes: detailsNotes,
-          source: source || (isGameOrder ? "City Runners Order - Online" : "Bharat Play Event Registration"),
-          deliveryAddress: formattedAddress,
-          shippingAddress: deliveryAddress,
-          productName: isGameOrder ? (productName || "City Runners Board Game") : undefined,
-          eventTitle: isEventRegistration ? (eventTitle || "Bharat Play Event") : undefined,
-          orderType: isGameOrder ? "game_purchase" : "event_booking",
-          type: isGameOrder ? "order" : "registration",
-          category: isGameOrder ? "order" : "registration",
-          entityType: isGameOrder ? "order" : "registration",
-          destination: isGameOrder ? "orders" : "registrations",
-          module: isGameOrder ? "orders" : "registrations",
-        }),
+        body: payloadBody,
       });
-
       if (res.ok) {
-        dispatchedSuccess = true;
         const resData = await res.json().catch(() => null);
-        if (resData?.lead?.id) {
-          leadId = resData.lead.id;
-        }
+        return resData?.lead?.id || null;
       }
-    } catch (err) {
-      console.warn(`CRM webhook dispatch notice (${crmApiUrl}):`, err);
+      return null;
+    })
+  );
+
+  for (const r of results) {
+    if (r.status === "fulfilled") {
+      dispatchedSuccess = true;
+      if (r.value) leadId = r.value;
     }
   }
 
