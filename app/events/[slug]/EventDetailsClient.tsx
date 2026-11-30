@@ -86,7 +86,7 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
   })();
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
-  const [selectedSlot, setSelectedSlot] = useState(event.slots[0] || "");
+  const [selectedSlot, setSelectedSlot] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -114,7 +114,7 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
           if (d.name) setName(d.name);
           if (d.email) setEmail(d.email);
           if (d.phone) setPhone(d.phone);
-          if (d.slot) setSelectedSlot(d.slot);
+          if (d.slot && event.slots.includes(d.slot)) setSelectedSlot(d.slot);
           if (d.attendeesCount) setAttendeesCount(d.attendeesCount);
         }
       } catch {}
@@ -180,11 +180,8 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
     if (!cleanPhone || cleanPhone.length < 10) {
       errs.phone = "Please enter a valid 10-digit mobile number";
     }
-    const activeSlot = selectedSlot || event.slots[0] || "Standard Slot";
-    if (!activeSlot) {
+    if (!selectedSlot || !selectedSlot.trim()) {
       errs.slot = "Please select your preferred slot";
-    } else if (!selectedSlot) {
-      setSelectedSlot(activeSlot);
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -1511,7 +1508,12 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                               type="radio"
                               name="event-slot"
                               checked={selectedSlot === slot}
-                              onChange={() => setSelectedSlot(slot)}
+                              onChange={() => {
+                                setSelectedSlot(slot);
+                                if (errors.slot) {
+                                  setErrors((prev) => ({ ...prev, slot: "" }));
+                                }
+                              }}
                               className="text-[#0C2444] accent-[#0C2444] focus:ring-blue-500"
                             />
                             <span>{slot}</span>
