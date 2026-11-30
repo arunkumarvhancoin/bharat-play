@@ -342,7 +342,10 @@ export default function CheckoutClient() {
     setSubmitError(null);
 
     if (!validateForm()) {
-      window.scrollTo({ top: 120, behavior: "smooth" });
+      const firstErrEl = document.querySelector('[name="fullName"], [name="email"], [name="phone"], [name="building"]');
+      if (firstErrEl) {
+        firstErrEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
       return;
     }
 
@@ -507,7 +510,12 @@ export default function CheckoutClient() {
 
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
-      window.scrollTo({ top: 120, behavior: "smooth" });
+      const firstErrorKey = Object.keys(errors)[0];
+      const errEl = firstErrorKey ? document.querySelector(`[name="${firstErrorKey}"]`) : null;
+      if (errEl) {
+        errEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        (errEl as HTMLElement).focus?.();
+      }
       return;
     }
 
