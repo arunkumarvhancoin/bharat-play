@@ -259,8 +259,8 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
       `Could you tell me more about how the game plays, the challenges we'll tackle, and who this session is best suited for?`,
     ];
 
-    const waText = lines.join("\n");
-    const waUrl = `https://wa.me/918237132553?text=${encodeURIComponent(waText)}`;
+    const waText = lines.join("\r\n");
+    const waUrl = `https://api.whatsapp.com/send?phone=918237132553&text=${encodeURIComponent(waText)}`;
     
     // Switch modal to the confirmed enquiry receipt showing NOT PAID
     setIsPaidConfirmed(false);
