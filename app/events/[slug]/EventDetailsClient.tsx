@@ -236,11 +236,11 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
       attendeesCount === 1 ? "1 Person (Solo)" : `${attendeesCount} Participants (Group)`;
 
     const lines: string[] = [
-      `👋 *Hi Bharat Play Team!*`,
+      `*Hi Bharat Play Team!*`,
       ``,
-      `I'm interested in the *${event.title}* session and wanted to know more about the game experience and what we will be exploring!`,
+      `I'm interested in the *${event.title}* session and wanted to know more about the game experience and what we will be exploring.`,
       ``,
-      `📅 *SESSION OF INTEREST*`,
+      `*SESSION OF INTEREST*`,
       `• *Event:* ${event.title}`,
       `• *Game:* ${event.game}`,
       `• *Date:* ${event.formattedDate}`,
@@ -248,15 +248,15 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
       `• *Slot:* ${activeSlot}`,
       `• *Venue:* ${venueDisplay}`,
       ``,
-      `👥 *ATTENDEES*`,
+      `*ATTENDEES*`,
       `• *Planning For:* ${attendeesLabel}`,
       ``,
-      `👤 *MY DETAILS*`,
+      `*MY DETAILS*`,
       `• *Name:* ${name.trim()}`,
       `• *Phone:* ${cleanPhone}`,
       `• *Email:* ${email.trim()}`,
       ``,
-      `Could you tell me more about how the game plays, the challenges we'll tackle, and who this session is best suited for? Excited to learn more! 🎲`,
+      `Could you tell me more about how the game plays, the challenges we'll tackle, and who this session is best suited for?`,
     ];
 
     const waText = lines.join("\n");
