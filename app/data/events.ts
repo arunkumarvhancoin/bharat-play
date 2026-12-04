@@ -494,7 +494,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
 
   // =========================================================================
   // 6. 5th Dec : CITY RUNNERS Public Session @ Quest Learning Center
-  //    Saturday Workshop Series (Part 1) · 4:00 PM – 6:00 PM (2 Hours)
+  //    Saturday Game Session Series (Part 1) · 4:00 PM – 6:00 PM (2 Hours)
   //    Besant Nagar, Chennai · Fee: ₹649
   // =========================================================================
   {
@@ -502,8 +502,8 @@ export const EVENTS_DATA: ScheduledEvent[] = [
     date: "2026-12-05",
     formattedDate: "Saturday, 05 Dec 2026",
     time: "4:00 PM – 6:00 PM",
-    title: "City Runners: Saturday Workshop Series @ Quest",
-    category: "Saturday Workshop Series",
+    title: "City Runners: Saturday Game Session Series @ Quest",
+    category: "Saturday Game Session Series",
     game: "CITY RUNNERS",
     venue: "Quest Learning Center, Besant Nagar",
     venueAddress: "Quest Learning Center, Besant Nagar, Chennai, Tamil Nadu 600090",
@@ -517,9 +517,9 @@ export const EVENTS_DATA: ScheduledEvent[] = [
     slots: [
       "4:00 PM – 6:00 PM",
     ],
-    description: "Join Bharat Play for the City Runners Saturday Workshop Series at Quest Learning Center, Besant Nagar. A 2-hour interactive public tabletop session exploring liveable cities, municipal budgeting, and collaborative urban governance.",
+    description: "Join Bharat Play for the City Runners Saturday Game Session Series at Quest Learning Center, Besant Nagar. A 2-hour interactive public tabletop session exploring liveable cities, municipal budgeting, and collaborative urban governance.",
     about: [
-      "Bharat Play is running a public game session of CITY RUNNERS as part of our confirmed 2-Saturday Workshop Series.",
+      "Bharat Play is running a public game session of CITY RUNNERS as part of our confirmed 2-Saturday Game Session Series.",
       "Date & Time: Saturday, 05 Dec 2026 · 4:00 PM – 6:00 PM (Duration: 2 hours).",
       "Venue: Quest Learning Center, Besant Nagar, Chennai.",
       "Small-cohort format to ensure deep collaboration, peer discussion, and hands-on systems facilitation.",
@@ -528,7 +528,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
       "Instant seat reservation via WhatsApp (+91 82371 32553) with immediate confirmation."
     ],
     highlights: [
-      "Saturday Workshop Series · Part 1",
+      "Saturday Game Session Series · Part 1",
       "Date: Saturday, 05 Dec 2026 (4:00 PM – 6:00 PM)",
       "Duration: 2 Hours (4:00 PM to 6:00 PM)",
       "Venue: Quest Learning Center, Besant Nagar, Chennai",
@@ -570,7 +570,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
 
   // =========================================================================
   // 7. 12th Dec : CITY RUNNERS Public Session @ Time Café
-  //    Saturday Workshop Series (Part 2) · 4:00 PM – 6:00 PM (2 Hours)
+  //    Saturday Game Session Series (Part 2) · 4:00 PM – 6:00 PM (2 Hours)
   //    Kodambakkam, Chennai · Fee: ₹649
   // =========================================================================
   {
@@ -579,7 +579,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
     formattedDate: "Saturday, 12 Dec 2026",
     time: "4:00 PM – 6:00 PM",
     title: "City Runners: Saturday Game Session Series",
-    category: "Saturday Workshop Series",
+    category: "Saturday Game Session Series",
     game: "CITY RUNNERS",
     venue: "Time Café, Kodambakkam",
     venueAddress: "Time Café, Kodambakkam, Chennai, Tamil Nadu 600024",
@@ -593,9 +593,9 @@ export const EVENTS_DATA: ScheduledEvent[] = [
     slots: [
       "4:00 PM – 6:00 PM",
     ],
-    description: "Join Bharat Play for the second edition of our Saturday Workshop Series featuring CITY RUNNERS at Time Café, Kodambakkam. Experience our cooperative urban simulation tackling real-world civic challenges in a friendly cafe setting.",
+    description: "Join Bharat Play for the second edition of our Saturday Game Session Series featuring CITY RUNNERS at Time Café, Kodambakkam. Experience our cooperative urban simulation tackling real-world civic challenges in a friendly cafe setting.",
     about: [
-      "Bharat Play is running a public game session of CITY RUNNERS as part of our confirmed 2-Saturday Workshop Series.",
+      "Bharat Play is running a public game session of CITY RUNNERS as part of our confirmed 2-Saturday Game Session Series.",
       "Date & Time: Saturday, 12 Dec 2026 · 4:00 PM – 6:00 PM (Duration: 2 hours).",
       "Venue: Time Café, Kodambakkam, Chennai.",
       "Small-cohort format to ensure deep collaboration, peer discussion, and hands-on systems facilitation.",
@@ -604,7 +604,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
       "Instant seat reservation via WhatsApp (+91 82371 32553) with immediate confirmation."
     ],
     highlights: [
-      "Saturday Workshop Series · Part 2",
+      "Saturday Game Session Series · Part 2",
       "Date: Saturday, 12 Dec 2026 (4:00 PM – 6:00 PM)",
       "Duration: 2 Hours (4:00 PM to 6:00 PM)",
       "Venue: Time Café, Kodambakkam, Chennai",

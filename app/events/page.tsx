@@ -31,7 +31,7 @@ export default function EventsPage() {
   const upcomingEvents = getUpcomingEvents();
   const conductedEvents = getConductedEvents();
 
-  // Filter Saturday Workshop Series specifically
+  // Filter Saturday Game Session Series specifically
   const saturdayEvents = upcomingEvents.filter(
     (e) =>
       e.category.toLowerCase().includes("saturday") ||
@@ -98,7 +98,7 @@ export default function EventsPage() {
           </motion.p>
         </div>
 
-        {/* FEATURE HIGHLIGHT: CONFIRMED 2-SATURDAY WORKSHOP SERIES CALLOUT */}
+        {/* FEATURE HIGHLIGHT: CONFIRMED 2-Saturday Game Session Series CALLOUT */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -109,7 +109,7 @@ export default function EventsPage() {
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span className="px-3 py-1 rounded-full bg-[#C2410C] text-white font-mono text-[11px] font-bold uppercase tracking-wider">
-                  CONFIRMED 2-SATURDAY WORKSHOP SERIES
+                  CONFIRMED 2-Saturday Game Session Series
                 </span>
                 <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-mono text-[11px] font-bold uppercase tracking-wider">
                   CITY RUNNERS
@@ -117,11 +117,11 @@ export default function EventsPage() {
               </div>
 
               <h2 className="font-display text-2xl sm:text-3xl font-black text-[#0C2444] mb-2 leading-tight">
-                City Runners Saturday Workshop Series: Quest &amp; Time Café
+                City Runners Saturday Game Session Series: Quest &amp; Time Café
               </h2>
 
               <p className="text-sm text-slate-600 leading-relaxed mb-4 max-w-2xl">
-                Bharat Play is running a public game session of <strong>CITY RUNNERS</strong> across 2 confirmed venues for our Saturday Workshop Series. Experience participatory urban governance, municipal budgeting, and transit trade-offs.
+                Bharat Play is running a public game session of <strong>CITY RUNNERS</strong> across 2 confirmed venues for our Saturday Game Session Series. Experience participatory urban governance, municipal budgeting, and transit trade-offs.
               </p>
 
               {/* Quick Specs Grid */}

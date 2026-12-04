@@ -38,13 +38,13 @@ interface NewsSlide {
 }
 
 const NEWS_SLIDES: NewsSlide[] = [
-  // 0. CITY RUNNERS 2-SATURDAY WORKSHOP SERIES (QUEST & TIME CAFE)
+  // 0. CITY RUNNERS 2-Saturday Game Session Series (QUEST & TIME CAFE)
   {
     id: "city-runners-saturday-workshops",
-    tag: "SATURDAY WORKSHOP SERIES",
+    tag: "Saturday Game Session Series",
     statusBadge: "CONFIRMED VENUES · 4–6 PM",
     statusColor: "bg-orange-50 text-orange-700 border-orange-300",
-    headline: "City Runners Saturday Workshop Series: 5th @ Quest & 12th @ Time Café",
+    headline: "City Runners Saturday Game Session Series: 5th @ Quest & 12th @ Time Café",
     dates: "5th Dec (Quest) & 12th Dec (Time Café) · 4-6 PM",
     venue: "Quest (Besant Nagar) & Time Café (Kodambakkam)",
     city: "Chennai",
