@@ -578,7 +578,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
     date: "2026-12-12",
     formattedDate: "Saturday, 12 Dec 2026",
     time: "4:00 PM – 6:00 PM",
-    title: "City Runners: Saturday Workshop Series @ Time Café",
+    title: "City Runners: Saturday Game Session Series",
     category: "Saturday Workshop Series",
     game: "CITY RUNNERS",
     venue: "Time Café, Kodambakkam",
