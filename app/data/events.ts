@@ -731,7 +731,13 @@ export function getEventById(id: string): ScheduledEvent | undefined {
   if (id === "city-runners-quest" || id === "quest-besant-nagar" || id === "quest") {
     return EVENTS_DATA.find((e) => e.id === "city-runners-quest-besant-nagar");
   }
-  if (id === "city-runners-time-cafe" || id === "time-cafe-nungambakkam" || id === "time-cafe") {
+  if (
+    id === "city-runners-time-cafe" ||
+    id === "time-cafe-nungambakkam" ||
+    id === "time-cafe-kodambakkam" ||
+    id === "city-runners-time-cafe-kodambakkam" ||
+    id === "time-cafe"
+  ) {
     return EVENTS_DATA.find((e) => e.id === "city-runners-time-cafe-nungambakkam");
   }
   if (id === "serious-games-on-saturdays") {
