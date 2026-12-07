@@ -571,18 +571,18 @@ export const EVENTS_DATA: ScheduledEvent[] = [
   // =========================================================================
   // 7. 12th Dec : CITY RUNNERS Public Session @ Time Café
   //    Saturday Game Session Series (Part 2) · 4:00 PM – 6:00 PM (2 Hours)
-  //    Kodambakkam, Chennai · Fee: ₹649
+  //    Nungambakkam, Chennai · Fee: ₹649
   // =========================================================================
   {
-    id: "city-runners-time-cafe-kodambakkam",
+    id: "city-runners-time-cafe-nungambakkam",
     date: "2026-12-12",
     formattedDate: "Saturday, 12 Dec 2026",
     time: "4:00 PM – 6:00 PM",
     title: "City Runners: Saturday Game Session Series @ Time Café",
     category: "Saturday Game Session Series",
     game: "CITY RUNNERS",
-    venue: "Time Café, Kodambakkam",
-    venueAddress: "Time Café, Kodambakkam, Chennai, Tamil Nadu 600024",
+    venue: "Time Café, Nungambakkam",
+    venueAddress: "Time Café, Nungambakkam, Chennai, Tamil Nadu 600024",
     city: "Chennai",
     capacity: "Limited Seats · Small Cohort",
     price: "INR 649 / pax",
@@ -593,11 +593,11 @@ export const EVENTS_DATA: ScheduledEvent[] = [
     slots: [
       "4:00 PM – 6:00 PM",
     ],
-    description: "Join Bharat Play for the second edition of our Saturday Game Session Series featuring CITY RUNNERS at Time Café, Kodambakkam. Experience our cooperative urban simulation tackling real-world civic challenges in a friendly cafe setting.",
+    description: "Join Bharat Play for the second edition of our Saturday Game Session Series featuring CITY RUNNERS at Time Café, Nungambakkam. Experience our cooperative urban simulation tackling real-world civic challenges in a friendly cafe setting.",
     about: [
       "Bharat Play is running a public game session of CITY RUNNERS as part of our confirmed 2-Saturday Game Session Series.",
       "Date & Time: Saturday, 12 Dec 2026 · 4:00 PM – 6:00 PM (Duration: 2 hours).",
-      "Venue: Time Café, Kodambakkam, Chennai.",
+      "Venue: Time Café, Nungambakkam, Chennai.",
       "Small-cohort format to ensure deep collaboration, peer discussion, and hands-on systems facilitation.",
       "Game: CITY RUNNERS — A cooperative strategy game simulating participatory urban governance, public transit networks, and civic trade-offs.",
       "Fee: ₹649 per participant (Pay at venue upon arrival).",
@@ -607,13 +607,13 @@ export const EVENTS_DATA: ScheduledEvent[] = [
       "Saturday Game Session Series · Part 2",
       "Date: Saturday, 12 Dec 2026 (4:00 PM – 6:00 PM)",
       "Duration: 2 Hours (4:00 PM to 6:00 PM)",
-      "Venue: Time Café, Kodambakkam, Chennai",
+      "Venue: Time Café, Nungambakkam, Chennai",
       "Game: CITY RUNNERS (Livable Cities & Urban Governance)",
       "Small-cohort format for interactive systems play",
       "Fee: INR 649 / pax (Pay at venue upon arrival)",
       "Guided facilitation and systems debrief by Bharat Play"
     ],
-    mapUrl: "https://maps.google.com/?q=Time+Cafe+Kodambakkam+Chennai",
+    mapUrl: "https://maps.google.com/?q=Time+Cafe+Nungambakkam+Chennai",
     media: [
       {
         type: "image",
@@ -731,8 +731,8 @@ export function getEventById(id: string): ScheduledEvent | undefined {
   if (id === "city-runners-quest" || id === "quest-besant-nagar" || id === "quest") {
     return EVENTS_DATA.find((e) => e.id === "city-runners-quest-besant-nagar");
   }
-  if (id === "city-runners-time-cafe" || id === "time-cafe-kodambakkam" || id === "time-cafe") {
-    return EVENTS_DATA.find((e) => e.id === "city-runners-time-cafe-kodambakkam");
+  if (id === "city-runners-time-cafe" || id === "time-cafe-nungambakkam" || id === "time-cafe") {
+    return EVENTS_DATA.find((e) => e.id === "city-runners-time-cafe-nungambakkam");
   }
   if (id === "serious-games-on-saturdays") {
     return EVENTS_DATA.find((e) => e.id === "saturdays-4-social-games");

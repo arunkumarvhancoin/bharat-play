@@ -132,7 +132,7 @@ export default function EventsPage() {
                 </div>
                 <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200">
                   <span className="text-slate-500 block text-[10px] uppercase font-bold">12th Dec 2026</span>
-                  <span className="font-bold text-[#0C2444]">Time Café, Kodambakkam</span>
+                  <span className="font-bold text-[#0C2444]">Time Café, Nungambakkam</span>
                 </div>
                 <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200">
                   <span className="text-slate-500 block text-[10px] uppercase font-bold">Preferred Time</span>
@@ -154,7 +154,7 @@ export default function EventsPage() {
                 <ChevronRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/events/city-runners-time-cafe-kodambakkam"
+                href="/events/city-runners-time-cafe-nungambakkam"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#0C2444] hover:bg-[#13335c] text-white font-mono text-xs font-bold uppercase tracking-wider transition-all shadow-xs"
               >
                 <span>12th @ Time Café (4–6 PM)</span>

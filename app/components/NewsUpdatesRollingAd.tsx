@@ -46,7 +46,7 @@ const NEWS_SLIDES: NewsSlide[] = [
     statusColor: "bg-orange-50 text-orange-700 border-orange-300",
     headline: "City Runners Saturday Game Session Series: 5th @ Quest & 12th @ Time Café",
     dates: "5th Dec (Quest) & 12th Dec (Time Café) · 4-6 PM",
-    venue: "Quest (Besant Nagar) & Time Café (Kodambakkam)",
+    venue: "Quest (Besant Nagar) & Time Café (Nungambakkam)",
     city: "Chennai",
     description:
       "Bharat Play is running CITY RUNNERS public game sessions for the next 2 Saturdays. Experience urban governance & liveable cities simulations. Duration: 2 hrs (4–6 PM). Fee: ₹649.",
