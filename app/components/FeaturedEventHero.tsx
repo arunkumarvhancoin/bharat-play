@@ -5,6 +5,18 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Clock, MapPin, Calendar as CalendarIcon } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+import { getUpcomingEvents, getTodayISTDateString, ScheduledEvent } from "../data/events";
+
+function getHeroDateParts(dateStr: string) {
+  const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return { month: "SOON", date: "--", day: "TBD" };
+  const d = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return {
+    month: d.toLocaleString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase(),
+    date: match[3],
+    day: d.toLocaleString("en-US", { weekday: "short", timeZone: "UTC" }).toUpperCase(),
+  };
+}
 
 export default function FeaturedEventHero() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -44,19 +56,15 @@ export default function FeaturedEventHero() {
     touchStartX.current = null;
   };
 
-  const FEATURED_UPCOMING_EVENT = {
-    date: "05",
-    month: "DEC",
-    day: "SAT-SUN",
-    time: "5–6 Dec 2026",
-    title: "TTOX Winter Convention 2026",
-    category: "WINTER CONVENTION 2026",
-    game: "CITY RUNNERS",
-    venue: "Infantry Road, Bengaluru",
-    capacity: "Open Entry · Registration Recommended",
-    price: "Entry Free",
-    href: "/events/ttox-winter-convention-2026",
-  };
+  const [todayIST, setTodayIST] = useState<string>("");
+
+  useEffect(() => {
+    setTodayIST(getTodayISTDateString());
+  }, []);
+
+  const upcomingEvents = getUpcomingEvents(todayIST);
+  const featuredEvent: ScheduledEvent | undefined = upcomingEvents[0];
+  const heroDate = featuredEvent ? getHeroDateParts(featuredEvent.date) : null;
 
   const INSTITUTIONS = [
     {
@@ -366,6 +374,7 @@ export default function FeaturedEventHero() {
 
                 {/* RIGHT: ONE UPCOMING EVENT (PHYSICAL OFFSET CARD WITH HARD SHADOW) */}
                 <div className="lg:col-span-5 flex flex-col justify-center">
+                  {featuredEvent && heroDate ? (
                   <motion.div
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -376,79 +385,84 @@ export default function FeaturedEventHero() {
                     {/* Playful pill tape badge on top - Solid Matte Saffron */}
                     <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#C2410C] text-white border-2 border-white shadow-xs rounded-full rotate-[-1deg] z-20 pointer-events-none whitespace-nowrap flex items-center justify-center">
                       <span className="text-xs font-bold tracking-wider uppercase font-mono">
-                        ✦ UPCOMING CONVENTION ✦
+                        ✦ UPCOMING {featuredEvent.category} ✦
                       </span>
                     </div>
 
                     {/* Top Status & Price Row */}
-                    <div className="flex items-center justify-between pb-3 mb-3 border-b border-amber-200/50 pt-1">
+                    <div className="flex items-center justify-between pb-3 mb-3 border-b border-amber-200/50 pt-1 gap-2">
                       <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-wider uppercase text-[#C2410C] flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-[#C2410C] animate-pulse" />
-                        <span>IN COLLABORATION WITH TTOX</span>
+                        <span className="w-2 h-2 rounded-full bg-[#C2410C] animate-pulse shrink-0" />
+                        <span>
+                          {featuredEvent.collaborator
+                            ? featuredEvent.collaborator.label || `IN COLLABORATION WITH ${featuredEvent.collaborator.name}`
+                            : featuredEvent.badge || featuredEvent.city}
+                        </span>
                       </span>
-                      <span className="text-xs font-bold text-white bg-[#15803D] px-3 py-1 rounded-full shadow-2xs">
-                        {FEATURED_UPCOMING_EVENT.price}
+                      <span className="text-xs font-bold text-white bg-[#15803D] px-3 py-1 rounded-full shadow-2xs shrink-0">
+                        {featuredEvent.price}
                       </span>
                     </div>
 
-                    {/* Date Block, Title & Big Partner Logo in Headline */}
+                    {/* Date Block, Title & Optional Partner Logo in Headline */}
                     <div className="flex items-start gap-3.5 mb-4">
                       {/* Solid Matte Saffron Date Badge */}
                       <div className="shrink-0 flex flex-col items-center justify-center w-16 py-2 px-1.5 bg-[#C2410C] text-white rounded-2xl shadow-xs">
                         <span className="text-[10px] font-bold tracking-widest uppercase opacity-90 leading-none">
-                          {FEATURED_UPCOMING_EVENT.month}
+                          {heroDate.month}
                         </span>
                         <span className="font-display text-3xl font-black leading-none my-0.5">
-                          {FEATURED_UPCOMING_EVENT.date}
+                          {heroDate.date}
                         </span>
                         <span className="text-[9px] font-bold tracking-wider uppercase opacity-90 leading-none">
-                          {FEATURED_UPCOMING_EVENT.day}
+                          {heroDate.day}
                         </span>
                       </div>
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium mb-1">
                           <Clock className="w-3.5 h-3.5 text-brand-orange shrink-0" />
-                          <span>{FEATURED_UPCOMING_EVENT.time}</span>
+                          <span>{featuredEvent.formattedDate}</span>
                         </div>
                         <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 leading-snug group-hover:text-brand-orange transition-colors">
-                          {FEATURED_UPCOMING_EVENT.title}
+                          {featuredEvent.title}
                         </h3>
                       </div>
 
-                      {/* Big Partner Logo in Headline Area */}
-                      <div className="shrink-0 p-1.5 sm:p-2 bg-white rounded-2xl border-2 border-slate-200 shadow-sm flex items-center justify-center">
-                        <img
-                          src="/partners/ttox.png"
-                          alt="TTOX"
-                          className="h-12 sm:h-14 w-auto object-contain"
-                        />
-                      </div>
+                      {featuredEvent.collaborator?.logo && (
+                        <div className="shrink-0 p-1.5 sm:p-2 bg-white rounded-2xl border-2 border-slate-200 shadow-sm flex items-center justify-center">
+                          <img
+                            src={featuredEvent.collaborator.logo}
+                            alt={featuredEvent.collaborator.name}
+                            className="h-12 sm:h-14 w-auto object-contain"
+                          />
+                        </div>
+                      )}
                     </div>
 
                     {/* Friendly Note */}
-                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed mb-4 bg-amber-50/80 p-3 rounded-2xl border border-amber-200/60 font-medium">
-                      🎲 Live <span className="font-bold text-slate-900">City Runners</span> exhibition &amp; guided play sessions for our next upcoming tabletop release. Avail special venue discounts!
+                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed mb-4 bg-amber-50/80 p-3 rounded-2xl border border-amber-200/60 font-medium line-clamp-3">
+                      🎲 {featuredEvent.description}
                     </p>
 
                     {/* Quick Metadata */}
                     <div className="flex items-center justify-between text-xs text-slate-600 pb-3 mb-3 border-b border-amber-200/50 font-medium flex-wrap gap-2">
                       <span className="flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-brand-orange shrink-0" />
-                        <span className="font-semibold text-slate-900">{FEATURED_UPCOMING_EVENT.venue}</span>
+                        <span className="font-semibold text-slate-900">{featuredEvent.venue}</span>
                       </span>
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold uppercase tracking-wider border border-emerald-300">
-                        🎟️ ENTRY FREE · BOOK SEATS
+                        {featuredEvent.capacity}
                       </span>
                     </div>
 
                     {/* Actions: Solid Matte Saffron Button */}
                     <div className="flex items-center gap-2.5">
                       <Link
-                        href={FEATURED_UPCOMING_EVENT.href}
+                        href={`/events/${featuredEvent.id}`}
                         className="flex-1 inline-flex items-center justify-center gap-2 bg-[#C2410C] hover:bg-[#a3360a] text-white px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-200 shadow-xs cursor-pointer group/btn"
                       >
-                        <span>Join This Session</span>
+                        <span>View &amp; Register</span>
                         <ArrowRight className="w-4 h-4 transform group-hover/btn:translate-x-1 transition-transform" />
                       </Link>
 
@@ -462,6 +476,29 @@ export default function FeaturedEventHero() {
                       </Link>
                     </div>
                   </motion.div>
+                  ) : (
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative bg-white text-slate-800 p-6 sm:p-7 rounded-[26px] border-2 border-[#C2410C] transition-all duration-300 group"
+                    style={{ boxShadow: "10px 10px 0px #C2410C" }}
+                  >
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900 mb-2">
+                      Community Workshops &amp; Game Labs
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed mb-4">
+                      Explore past sessions or request a private City Runners tabletop workshop for your school, college, or organization.
+                    </p>
+                    <Link
+                      href="/events"
+                      className="inline-flex items-center justify-center gap-2 bg-[#C2410C] hover:bg-[#a3360a] text-white px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-200 shadow-xs"
+                    >
+                      <span>Explore Events</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </motion.div>
+                  )}
                 </div>
 
               </div>
