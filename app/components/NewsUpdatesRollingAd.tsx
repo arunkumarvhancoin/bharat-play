@@ -13,9 +13,11 @@ import {
   ChevronRight
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getTodayISTDateString } from "../data/events";
 
 interface NewsSlide {
   id: string;
+  endDate?: string; // YYYY-MM-DD (auto-hides after this date in IST)
   tag: string;
   statusBadge: string;
   statusColor: string;
@@ -38,24 +40,7 @@ interface NewsSlide {
 }
 
 const NEWS_SLIDES: NewsSlide[] = [
-  // 0. CITY RUNNERS 2-Saturday Game Session Series (QUEST & TIME CAFE)
-  {
-    id: "city-runners-saturday-workshops",
-    tag: "Saturday Game Session Series",
-    statusBadge: "CONFIRMED VENUES · 4–6 PM",
-    statusColor: "bg-orange-50 text-orange-700 border-orange-300",
-    headline: "City Runners Saturday Game Session Series: 5th @ Quest & 12th @ Time Café",
-    dates: "5th Dec (Quest) & 12th Dec (Time Café) · 4-6 PM",
-    venue: "Quest (Besant Nagar) & Time Café (Nungambakkam)",
-    city: "Chennai",
-    description:
-      "Bharat Play is running CITY RUNNERS public game sessions for the next 2 Saturdays. Experience urban governance & liveable cities simulations. Duration: 2 hrs (4–6 PM). Fee: ₹649.",
-    ctaText: "Reserve Workshop Seat",
-    ctaLink: "/events",
-    type: "instagram-image",
-    imageSrc: "/cr.webp",
-  },
-  /* 
+  /*
   // 0. CHENNAI@2050 INNOVATION CHALLENGE (COMMENTED OUT FOR NOW)
   {
     id: "chennai-2050-innovation-challenge",
@@ -119,53 +104,40 @@ const NEWS_SLIDES: NewsSlide[] = [
     imageAlt: "City Runners at The Festival of Future Cities, Sunaparanta Panjim Goa",
     instagramUrl: "https://www.instagram.com/p/DfRjWrfkwCv/?img_index=8",
   },
-  // 2. TTOX Winter Convention 2026
-  {
-    id: "ttox-winter-convention-2026",
-    tag: "TABLETOP CONVENTION",
-    statusBadge: "UPCOMING IN DEC",
-    statusColor: "bg-blue-50 text-blue-700 border-blue-300",
-    headline: "India's Largest Tabletop Gaming Convention: TTOX 2026",
-    dates: "5 & 6 December 2026",
-    venue: "Infantry Road",
-    city: "Bengaluru City",
-    description:
-      "Bharat Play is featuring in India's Largest Tabletop Gaming Convention taking place in Bengaluru in Dec. Come join us at TTOX WINTER CONVENTION 2026 during 5 & 6 Dec in Bengaluru City.",
-    ctaText: "Book Convention Tickets",
-    ctaLink: "/events/ttox-winter-convention-2026",
-    type: "collab-logos",
-    collabLogoLeft: {
-      name: "Bharat Play",
-      src: "/logo.png",
-    },
-    collabLogoRight: {
-      name: "TTOX Winter Convention",
-      src: "/partners/ttox.png",
-    },
-  },
 ];
 
 export default function NewsUpdatesRollingAd() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [todayIST, setTodayIST] = useState<string>("");
+
+  useEffect(() => {
+    setTodayIST(getTodayISTDateString());
+  }, []);
+
+  const activeSlides = NEWS_SLIDES.filter(
+    (slide) => !todayIST || !slide.endDate || slide.endDate >= todayIST
+  );
 
   // Auto-advance to the next news item every 5 seconds
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || activeSlides.length === 0) return;
     const interval = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % NEWS_SLIDES.length);
+      setActiveIdx((prev) => (prev + 1) % activeSlides.length);
     }, 5000);
     return () => clearInterval(interval);
-  }, [isPaused, activeIdx]);
+  }, [isPaused, activeIdx, activeSlides.length]);
 
-  const currentSlide = NEWS_SLIDES[activeIdx];
+  if (activeSlides.length === 0) return null;
+
+  const currentSlide = activeSlides[activeIdx % activeSlides.length];
 
   const handlePrev = () => {
-    setActiveIdx((prev) => (prev - 1 + NEWS_SLIDES.length) % NEWS_SLIDES.length);
+    setActiveIdx((prev) => (prev - 1 + activeSlides.length) % activeSlides.length);
   };
 
   const handleNext = () => {
-    setActiveIdx((prev) => (prev + 1) % NEWS_SLIDES.length);
+    setActiveIdx((prev) => (prev + 1) % activeSlides.length);
   };
 
   return (
@@ -192,7 +164,7 @@ export default function NewsUpdatesRollingAd() {
           {/* 5-Second Indicators & Controls */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2" role="tablist">
-              {NEWS_SLIDES.map((slide, idx) => {
+              {activeSlides.map((slide, idx) => {
                 const isActive = idx === activeIdx;
                 return (
                   <button

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   X,
@@ -12,7 +12,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { getUpcomingEvents, ScheduledEvent } from "../data/events";
+import { getUpcomingEvents, getTodayISTDateString, ScheduledEvent } from "../data/events";
 
 interface EventsCalendarModalProps {
   isOpen: boolean;
@@ -38,7 +38,12 @@ function getEventBadgeDate(event: ScheduledEvent) {
 
 export default function EventsCalendarModal({ isOpen, onClose }: EventsCalendarModalProps) {
   const router = useRouter();
-  const upcomingEvents = getUpcomingEvents();
+  const [todayIST, setTodayIST] = useState<string>("");
+  const upcomingEvents = getUpcomingEvents(todayIST);
+
+  useEffect(() => {
+    setTodayIST(getTodayISTDateString());
+  }, [isOpen]);
 
   // Close on Escape key press
   useEffect(() => {

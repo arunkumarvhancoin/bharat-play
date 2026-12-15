@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -22,14 +22,20 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   getUpcomingEvents,
   getConductedEvents,
+  getTodayISTDateString,
   ScheduledEvent,
 } from "../data/events";
 
 export default function EventsPage() {
   const [activeFilter, setActiveFilter] = useState<"all" | "saturday" | "conducted">("all");
+  const [todayIST, setTodayIST] = useState<string>("");
 
-  const upcomingEvents = getUpcomingEvents();
-  const conductedEvents = getConductedEvents();
+  useEffect(() => {
+    setTodayIST(getTodayISTDateString());
+  }, []);
+
+  const upcomingEvents = getUpcomingEvents(todayIST);
+  const conductedEvents = getConductedEvents(todayIST);
 
   // Filter Saturday Game Session Series specifically
   const saturdayEvents = upcomingEvents.filter(
@@ -99,6 +105,7 @@ export default function EventsPage() {
         </div>
 
         {/* FEATURE HIGHLIGHT: CONFIRMED 2-Saturday Game Session Series CALLOUT */}
+        {saturdayEvents.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -163,6 +170,7 @@ export default function EventsPage() {
             </div>
           </div>
         </motion.div>
+        )}
       </section>
 
       {/* 03 — FILTER TABS & SCHEDULE HEADER */}

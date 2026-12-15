@@ -1,12 +1,19 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Ticket, Sparkles, Calendar, Clock, MapPin } from "lucide-react";
 import { motion } from "framer-motion";
-import { getUpcomingEvents } from "../data/events";
+import { getUpcomingEvents, getTodayISTDateString } from "../data/events";
 
 export default function UpcomingEvents() {
-  const events = getUpcomingEvents();
+  const [todayIST, setTodayIST] = useState<string>("");
+
+  useEffect(() => {
+    setTodayIST(getTodayISTDateString());
+  }, []);
+
+  const events = getUpcomingEvents(todayIST);
 
   return (
     <section className="py-20 px-4 md:px-6 bg-[#FDFBF7] border-b border-amber-200/50" id="upcoming">

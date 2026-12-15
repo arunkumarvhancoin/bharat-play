@@ -16,6 +16,7 @@ export interface EventCollaborator {
 export interface ScheduledEvent {
   id: string;
   date: string; // YYYY-MM-DD
+  endDate?: string; // YYYY-MM-DD (inclusive last day; defaults to date)
   formattedDate: string; // e.g. "Saturday, 07 Nov 2026"
   time: string;
   title: string;
@@ -145,6 +146,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
   {
     id: "game-design-bootcamp",
     date: "2027-01-03",
+    endDate: "2027-01-31",
     formattedDate: "Sundays: 3rd Jan – 31st Jan 2027",
     time: "10:00 AM – 1:00 PM (Sundays)",
     title: "Game Design Bootcamp",
@@ -454,6 +456,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
   {
     id: "ttox-winter-convention-2026",
     date: "2026-12-05",
+    endDate: "2026-12-06",
     formattedDate: "Sat & Sun, 05–06 Dec 2026",
     time: "Full Weekend",
     title: "TTOX Winter Convention 2026 · Bengaluru",
@@ -489,7 +492,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
       "Live game exhibition & upcoming title play sessions",
       "Admission: Free Entry (RSVP recommended)"
     ],
-    status: "upcoming",
+    status: "conducted",
   },
 
   // =========================================================================
@@ -565,7 +568,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
         caption: "Participants making tactical moves and trade-offs",
       },
     ],
-    status: "upcoming",
+    status: "conducted",
   },
 
   // =========================================================================
@@ -641,7 +644,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
         caption: "Participants making tactical moves and trade-offs",
       },
     ],
-    status: "upcoming",
+    status: "conducted",
   },
 ];
 
@@ -703,17 +706,48 @@ export function parseEventDateTime(dateStr: string, timeStr: string): number {
   return baseDate.getTime();
 }
 
-export function getUpcomingEvents(): ScheduledEvent[] {
-  // Only return upcoming events with confirmed venue & price, aligned chronologically by date and time
+/**
+ * Returns today's date as YYYY-MM-DD in Asia/Kolkata (IST).
+ */
+export function getTodayISTDateString(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+/**
+ * Returns true once the event's endDate (or date) is strictly before referenceDateStr (YYYY-MM-DD).
+ * Returns false when referenceDateStr is empty so prerendering stays deterministic.
+ */
+export function isEventPast(
+  event: ScheduledEvent,
+  referenceDateStr: string = ""
+): boolean {
+  if (!referenceDateStr) return false;
+  const effectiveEndDate = event.endDate || event.date;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveEndDate)) return false;
+  return effectiveEndDate < referenceDateStr;
+}
+
+export function getUpcomingEvents(referenceDateStr: string = ""): ScheduledEvent[] {
+  // Only return upcoming events with confirmed venue & price whose end date hasn't passed
   return EVENTS_DATA.filter(
-    (e) => e.status === "upcoming" && hasConfirmedVenueAndPrice(e)
+    (e) =>
+      e.status === "upcoming" &&
+      hasConfirmedVenueAndPrice(e) &&
+      !isEventPast(e, referenceDateStr)
   ).sort((a, b) => parseEventDateTime(a.date, a.time) - parseEventDateTime(b.date, b.time));
 }
 
-export function getConductedEvents(): ScheduledEvent[] {
-  return EVENTS_DATA.filter((e) => e.status === "conducted").sort(
-    (a, b) => parseEventDateTime(b.date, b.time) - parseEventDateTime(a.date, a.time)
-  );
+export function getConductedEvents(referenceDateStr: string = ""): ScheduledEvent[] {
+  return EVENTS_DATA.filter(
+    (e) =>
+      e.status === "conducted" ||
+      (e.status === "upcoming" && hasConfirmedVenueAndPrice(e) && isEventPast(e, referenceDateStr))
+  ).sort((a, b) => parseEventDateTime(b.date, b.time) - parseEventDateTime(a.date, a.time));
 }
 
 export function getAllEvents(): ScheduledEvent[] {
