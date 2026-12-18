@@ -32,6 +32,11 @@ import {
   Lock,
   ShieldCheck,
   CreditCard,
+  Lightbulb,
+  MonitorOff,
+  Dices,
+  Cpu,
+  GraduationCap,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ScheduledEvent } from "../../data/events";
@@ -703,6 +708,23 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                 </div>
               </div>
 
+              {/* Highlighted Sunday / Session Dates Strip */}
+              {event.sessionDates && event.sessionDates.length > 0 && (
+                <div className="mt-4 p-3 rounded-xl bg-amber-50/90 border border-amber-300/80 flex flex-wrap items-center gap-1.5 relative z-10">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#C2410C] text-white font-mono text-[10px] font-bold uppercase tracking-wider mr-1">
+                    {event.scheduleHighlight || "Sundays Only"}
+                  </span>
+                  {event.sessionDates.map((d) => (
+                    <span
+                      key={d}
+                      className="px-2.5 py-0.5 rounded-md bg-white border border-amber-300 text-[#0C2444] font-mono text-xs font-bold shadow-2xs"
+                    >
+                      {d}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               {/* Special Venue Privilege (Discount on Games) */}
               {event.venueDiscount && (
                 <div className="mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 font-medium relative z-10">
@@ -717,6 +739,182 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                 </div>
               )}
             </section>
+
+            {/* 1B. VISUAL BENEFITS & OUTCOMES FOR PARENTS (Game Design Bootcamp) */}
+            {event.id === "game-design-bootcamp" && (
+              <section
+                className="bg-white rounded-[24px] border-2 border-[#C2410C] p-6 sm:p-8 relative overflow-hidden"
+                style={{ boxShadow: "8px 8px 0px #C2410C" }}
+              >
+                {/* Header */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-amber-200/70">
+                  <div>
+                    <span className="text-xs font-mono font-bold uppercase tracking-[0.16em] text-[#C2410C] block mb-1">
+                      FOR PARENTS &amp; LEARNERS · AGES 10+
+                    </span>
+                    <h2 className="font-display text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                      Why Join &amp; Where It Leads
+                    </h2>
+                  </div>
+                  <span className="px-3.5 py-1.5 rounded-full bg-[#FFF7ED] border border-amber-300 font-mono text-xs font-bold text-[#9A3412]">
+                    5 Sundays · Screen-Free
+                  </span>
+                </div>
+
+                {/* Visual 3-Step Journey Diagram */}
+                <div className="mb-7 p-5 rounded-2xl bg-[#FAF8F5] border border-amber-200/80">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                    {/* Step 1: Tabletop Play */}
+                    <div className="flex-1 flex items-center sm:flex-col sm:text-center gap-3.5 sm:gap-2.5">
+                      <div className="w-13 h-13 rounded-2xl bg-[#FFF7ED] border-2 border-[#C2410C] text-[#C2410C] flex items-center justify-center shrink-0 shadow-[3px_3px_0px_#C2410C]">
+                        <Dices className="w-6 h-6 stroke-[1.9]" />
+                      </div>
+                      <div>
+                        <div className="font-display text-sm sm:text-base font-bold text-slate-900">
+                          Screen-Free Play
+                        </div>
+                        <div className="text-xs sm:text-sm text-slate-600">
+                          Cards, boards &amp; tokens
+                        </div>
+                      </div>
+                    </div>
+
+                    <ArrowRight className="hidden sm:block w-5 h-5 text-amber-500 shrink-0" />
+
+                    {/* Step 2: Human + AI Skills */}
+                    <div className="flex-1 flex items-center sm:flex-col sm:text-center gap-3.5 sm:gap-2.5">
+                      <div className="w-13 h-13 rounded-2xl bg-amber-50 border-2 border-[#B45309] text-[#B45309] flex items-center justify-center shrink-0 shadow-[3px_3px_0px_#B45309]">
+                        <Lightbulb className="w-6 h-6 stroke-[1.9]" />
+                      </div>
+                      <div>
+                        <div className="font-display text-sm sm:text-base font-bold text-slate-900">
+                          Human + AI Skills
+                        </div>
+                        <div className="text-xs sm:text-sm text-slate-600">
+                          Creativity &amp; teamwork
+                        </div>
+                      </div>
+                    </div>
+
+                    <ArrowRight className="hidden sm:block w-5 h-5 text-emerald-600 shrink-0" />
+
+                    {/* Step 3: Future Pathways */}
+                    <div className="flex-1 flex items-center sm:flex-col sm:text-center gap-3.5 sm:gap-2.5">
+                      <div className="w-13 h-13 rounded-2xl bg-emerald-50 border-2 border-[#15803D] text-[#15803D] flex items-center justify-center shrink-0 shadow-[3px_3px_0px_#15803D]">
+                        <Compass className="w-6 h-6 stroke-[1.9]" />
+                      </div>
+                      <div>
+                        <div className="font-display text-sm sm:text-base font-bold text-slate-900">
+                          Future Pathways
+                        </div>
+                        <div className="text-xs sm:text-sm text-slate-600">
+                          College &amp; career clarity
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Why Join: Aligned 2-Column Visual Cards */}
+                <div className="mb-7">
+                  <h3 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-slate-500 mb-3.5">
+                    WHY JOIN THE BOOTCAMP
+                  </h3>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {[
+                      {
+                        title: "Develops Creativity",
+                        desc: "Turn everyday city observations into original playable games.",
+                        icon: <Lightbulb className="w-5 h-5" />,
+                        badgeClass: "bg-[#FFF7ED] border-amber-300 text-[#C2410C]",
+                      },
+                      {
+                        title: "Screen-Free Learning",
+                        desc: "Hands-on sketching, card crafting, and physical board building.",
+                        icon: <MonitorOff className="w-5 h-5" />,
+                        badgeClass: "bg-emerald-50 border-emerald-300 text-[#15803D]",
+                      },
+                      {
+                        title: "Play-Based & Interactive",
+                        desc: "Fun, high-energy table playtesting with peers and facilitators.",
+                        icon: <Dices className="w-5 h-5" />,
+                        badgeClass: "bg-amber-50 border-amber-300 text-[#B45309]",
+                      },
+                      {
+                        title: "Future Human Skills",
+                        desc: "Builds empathy, negotiation, systems thinking, and teamwork.",
+                        icon: <Users className="w-5 h-5" />,
+                        badgeClass: "bg-emerald-50 border-emerald-300 text-[#15803D]",
+                      },
+                      {
+                        title: "Relevant for the AI Era",
+                        desc: "Learn to use AI as a creative art co-pilot while sharpening uniquely human judgment.",
+                        spanFull: true,
+                        icon: <Cpu className="w-5 h-5" />,
+                        badgeClass: "bg-[#FFF7ED] border-[#FDBA74] text-[#C2410C]",
+                      },
+                    ].map((item) => (
+                      <div
+                        key={item.title}
+                        className={`p-4 rounded-2xl bg-[#FAF8F5] border border-amber-200/80 hover:border-amber-300 transition-colors flex items-start gap-3.5 ${
+                          item.spanFull ? "sm:col-span-2" : ""
+                        }`}
+                      >
+                        <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${item.badgeClass}`}>
+                          {item.icon}
+                        </div>
+                        <div>
+                          <h4 className="font-display text-base font-bold text-slate-900 leading-snug">
+                            {item.title}
+                          </h4>
+                          <p className="text-sm text-slate-600 leading-relaxed mt-0.5">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* How It Helps Learners: 2 Equal-Height Visual Outcome Cards */}
+                <div className="pt-5 border-t border-amber-200/70">
+                  <h3 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-slate-500 mb-3.5">
+                    HOW IT HELPS LEARNERS
+                  </h3>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="p-5 rounded-2xl bg-emerald-50/60 border-2 border-emerald-300/80 flex items-start gap-3.5">
+                      <div className="w-10 h-10 rounded-xl bg-[#15803D] text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <GraduationCap className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h4 className="font-display text-base font-bold text-slate-900 leading-snug">
+                          Discover Higher-Ed Programs
+                        </h4>
+                        <p className="text-sm text-slate-700 leading-relaxed mt-1">
+                          Early exposure to design, urban studies, behavioral science, and game technology.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="p-5 rounded-2xl bg-[#FFF7ED] border-2 border-[#FDBA74] flex items-start gap-3.5">
+                      <div className="w-10 h-10 rounded-xl bg-[#C2410C] text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <Compass className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h4 className="font-display text-base font-bold text-slate-900 leading-snug">
+                          Identify Future Career Pathways
+                        </h4>
+                        <p className="text-sm text-slate-700 leading-relaxed mt-1">
+                          Connect play to high-impact roles in systems design, policy, and product.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
 
             {/* 2. PHOTOS & VIDEOS SECTION (Only shown if event has actual media) */}
             {eventMedia.length > 0 && (

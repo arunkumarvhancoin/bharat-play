@@ -313,6 +313,22 @@ export default function EventsPage() {
                         {event.description}
                       </p>
 
+                      {event.sessionDates && event.sessionDates.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 mb-3 p-2 rounded-xl bg-amber-50/90 border border-amber-300/80">
+                          <span className="px-2 py-0.5 rounded-full bg-[#C2410C] text-white font-mono text-[10px] font-bold uppercase tracking-wider">
+                            {event.scheduleHighlight || "Sundays Only"}
+                          </span>
+                          {event.sessionDates.map((d) => (
+                            <span
+                              key={d}
+                              className="px-2 py-0.5 rounded-md bg-white border border-amber-300 text-[#0C2444] font-mono text-[10px] font-bold"
+                            >
+                              {d}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
                       {/* Venue & Capacity Specs */}
                       <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600">
                         <span className="flex items-center gap-1.5">

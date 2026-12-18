@@ -440,6 +440,23 @@ export default function FeaturedEventHero() {
                       )}
                     </div>
 
+                    {/* Highlighted Sunday / Session Dates Strip */}
+                    {featuredEvent.sessionDates && featuredEvent.sessionDates.length > 0 && (
+                      <div className="mb-3.5 p-2.5 rounded-2xl bg-[#FFF7ED] border border-[#FDBA74] flex flex-wrap items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded-full bg-[#C2410C] text-white font-mono text-[10px] font-bold uppercase tracking-wider mr-1">
+                          {featuredEvent.scheduleHighlight || "Sundays Only"}
+                        </span>
+                        {featuredEvent.sessionDates.map((d) => (
+                          <span
+                            key={d}
+                            className="px-2 py-0.5 rounded-md bg-white border border-amber-300 text-[#0C2444] font-mono text-[11px] font-bold shadow-2xs"
+                          >
+                            {d}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
                     {/* Friendly Note */}
                     <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed mb-4 bg-amber-50/80 p-3 rounded-2xl border border-amber-200/60 font-medium line-clamp-3">
                       🎲 {featuredEvent.description}

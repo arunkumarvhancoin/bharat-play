@@ -18,6 +18,8 @@ export interface ScheduledEvent {
   date: string; // YYYY-MM-DD
   endDate?: string; // YYYY-MM-DD (inclusive last day; defaults to date)
   formattedDate: string; // e.g. "Saturday, 07 Nov 2026"
+  scheduleHighlight?: string; // e.g. "Sundays Only · 5 Sessions"
+  sessionDates?: string[]; // e.g. ["Jan 3", "Jan 10", ...]
   time: string;
   title: string;
   category: string;
@@ -147,7 +149,9 @@ export const EVENTS_DATA: ScheduledEvent[] = [
     id: "game-design-bootcamp",
     date: "2027-01-03",
     endDate: "2027-01-31",
-    formattedDate: "Sundays: 3rd Jan – 31st Jan 2027",
+    formattedDate: "Sundays Only · Jan 3, 10, 17, 24 & 31, 2027",
+    scheduleHighlight: "Sundays Only · 5 Sessions",
+    sessionDates: ["Jan 3", "Jan 10", "Jan 17", "Jan 24", "Jan 31"],
     time: "10:00 AM – 1:00 PM (Sundays)",
     title: "Game Design Bootcamp",
     category: "Bootcamp",
@@ -159,21 +163,21 @@ export const EVENTS_DATA: ScheduledEvent[] = [
     price: "₹2,700 / Student",
     badge: "25% Early-Bird Active",
     ageGroup: "Children 10+ Age",
-    duration: "4 Weeks (5 Sundays · 3 hrs/session)",
+    duration: "3 Hours / Per Session",
     language: "English",
     slots: [
-      "Sundays 10:00 AM – 1:00 PM (3 Jan – 31 Jan 2027)",
+      "Sundays Only: Jan 3, 10, 17, 24 & 31, 2027 (10:00 AM – 1:00 PM)",
     ],
-    description: "A 4-week hands-on bootcamp in Anna Nagar guiding children (10+) from decoding existing games to prototyping and exhibiting original games grounded in real-world observations and social impact.",
+    description: "A 4-week hands-on Sundays-only bootcamp in Anna Nagar (Jan 3, 10, 17, 24 & 31) guiding children (10+) from decoding existing games to prototyping and exhibiting original games grounded in real-world observations and social impact.",
     about: [
       "Curated by Dr. Balaji Kalluri on behalf of Bharat Play Innovations.",
-      "Schedule: 5 weekends (Sundays only), 3 hours each, from 3rd Jan to 31st Jan 2027 at VIBGYOR Space, Anna Nagar, Chennai.",
+      "Schedule: Sundays only — Jan 3, Jan 10, Jan 17, Jan 24 & Jan 31, 2027 (5 Sundays, 3 hours each, 10:00 AM – 1:00 PM) at VIBGYOR Space, Anna Nagar, Chennai.",
       "The program covers game decoding (rules, mechanics & engagement), collaborative storyboarding from city observations, rapid pen-paper prototyping, and AI-generated artwork for cards, boards, and tokens.",
       "Demo Day (31st Jan 2027): Participants exhibit their finished game prototypes to an external jury panel including experts from IIT Madras, The Board Room (TBR), and Castle of Games.",
       "Each participant takes home a functional physical game prototype, custom AI art assets, presentation materials, and formal jury evaluation scores."
     ],
     highlights: [
-      "Sundays: 3rd Jan – 31st Jan 2027 (10:00 AM – 1:00 PM)",
+      "Sundays Only: Jan 3, 10, 17, 24 & 31, 2027 (10:00 AM – 1:00 PM)",
       "Demo Day: 31st Jan 2027 at VIBGYOR Space, Anna Nagar",
       "Tuition: ₹2,700 with 25% early-bird discount (Regular: ₹3,600)",
       "Open to children aged 10 and above",
