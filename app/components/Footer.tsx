@@ -31,29 +31,7 @@ export default function Footer() {
           </div>
           
           {/* Links Grid */}
-          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
-            
-            <div className="flex flex-col gap-4">
-              <h3 className="font-mono text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-3">SITEMAP</h3>
-              <Link href="/games" className="text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm">Games</Link>
-              <Link href="/programs" className="text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm">Programs</Link>
-              <Link href="/events" className="text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm">Events</Link>
-              <button 
-                type="button" 
-                onClick={() => {
-                  if (typeof window !== "undefined") {
-                    window.dispatchEvent(new CustomEvent("open-events-calendar"));
-                  }
-                }}
-                className="text-left text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm cursor-pointer"
-              >
-                Events Calendar
-              </button>
-              <Link href="/about" className="text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm">About Us</Link>
-              <Link href="/testimonials" className="text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm">Testimonials</Link>
-              <Link href="/#about" className="text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm">Our Story</Link>
-            </div>
-
+          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div className="flex flex-col gap-4">
               <h3 className="font-mono text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-3">PROGRAMS</h3>
               <Link href="/programs/game-sessions" className="text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm">Game Sessions</Link>
