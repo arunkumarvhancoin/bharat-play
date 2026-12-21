@@ -30,6 +30,11 @@ export interface ScheduledEvent {
   capacity: string;
   description: string;
   price: string;
+  priceNote?: string;
+  groupDiscount?: {
+    minQty: number;
+    pricePerStudent: number;
+  };
   badge?: string;
   ageGroup?: string;
   duration?: string;
@@ -141,17 +146,15 @@ export const EVENTS_DATA: ScheduledEvent[] = [
   */
   // =========================================================================
   // 0. GAME DESIGN BOOTCAMP (CHENNAI)
-  //    Curated by Dr. Balaji Kalluri (Bharat Play Innovations)
-  //    Dates: 3rd Jan to 31st Jan 2027 (Sundays Only) · Demo Day: 31st Jan 2027
-  //    VIBGYOR Space, Anna Nagar · Children 10+ · ₹2,700 (25% Early-Bird)
+  //    Facilitated by Dr. Balaji Kalluri (Bharat Play Innovations)
+  //    Dates: Jan 24, 31, Feb 7 & 14, 2027 (4 Sundays) · Pitch Day: 14th Feb 2027
+  //    VIBGYOR Space, Anna Nagar, Chennai · Ages 10–16 · ₹3,600 (Early Bird before 31 Dec & Group: ₹2,700)
   // =========================================================================
   {
     id: "game-design-bootcamp",
-    date: "2027-01-03",
-    endDate: "2027-01-31",
-    formattedDate: "Sundays Only · Jan 3, 10, 17, 24 & 31, 2027",
-    scheduleHighlight: "Sundays Only · 5 Sessions",
-    sessionDates: ["Jan 3", "Jan 10", "Jan 17", "Jan 24", "Jan 31"],
+    date: "2027-01-24",
+    endDate: "2027-02-14",
+    formattedDate: "Sundays Only · Jan 24, 31, Feb 7 & 14, 2027",
     time: "10:00 AM – 1:00 PM (Sundays)",
     title: "Game Design Bootcamp",
     category: "Bootcamp",
@@ -159,30 +162,36 @@ export const EVENTS_DATA: ScheduledEvent[] = [
     venue: "VIBGYOR Space, Anna Nagar",
     venueAddress: "VIBGYOR Space, Anna Nagar, Chennai, Tamil Nadu 600040",
     city: "Chennai",
-    capacity: "Limited Cohort · Children 10+",
-    price: "₹2,700 / Student",
-    badge: "25% Early-Bird Active",
-    ageGroup: "Children 10+ Age",
-    duration: "3 Hours / Per Session",
+    capacity: "Limited Cohort · Ages 10–16",
+    price: "₹3,600 / Student",
+    priceNote: "Group discount (4+ students): ₹2,700 / student",
+    groupDiscount: {
+      minQty: 4,
+      pricePerStudent: 2700,
+    },
+    badge: "Group Discount (4+): ₹2,700",
+    isEarlyBird: true,
+    ageGroup: "10–16 Years",
+    duration: "3 Hours / Session",
     language: "English",
     slots: [
-      "Sundays Only: Jan 3, 10, 17, 24 & 31, 2027 (10:00 AM – 1:00 PM)",
+      "Sundays Only: Jan 24, 31, Feb 7 & 14, 2027 (10:00 AM – 1:00 PM)",
     ],
-    description: "A 4-week hands-on Sundays-only bootcamp in Anna Nagar (Jan 3, 10, 17, 24 & 31) guiding children (10+) from decoding existing games to prototyping and exhibiting original games grounded in real-world observations and social impact.",
+    description: "From idea to original game in 4 Sundays (Jan 24, 31, Feb 7 & 14, 2027) at VIBGYOR Space, Anna Nagar, Chennai. Facilitated by Dr. Balaji Kalluri for students aged 10–16 to learn by making—decoding award-winning games, rapidly prototyping, playtesting, and pitching their own original games to the jury.",
     about: [
-      "Curated by Dr. Balaji Kalluri on behalf of Bharat Play Innovations.",
-      "Schedule: Sundays only — Jan 3, Jan 10, Jan 17, Jan 24 & Jan 31, 2027 (5 Sundays, 3 hours each, 10:00 AM – 1:00 PM) at VIBGYOR Space, Anna Nagar, Chennai.",
-      "The program covers game decoding (rules, mechanics & engagement), collaborative storyboarding from city observations, rapid pen-paper prototyping, and AI-generated artwork for cards, boards, and tokens.",
-      "Demo Day (31st Jan 2027): Participants exhibit their finished game prototypes to an external jury panel including experts from IIT Madras, The Board Room (TBR), and Castle of Games.",
-      "Each participant takes home a functional physical game prototype, custom AI art assets, presentation materials, and formal jury evaluation scores."
+      "Facilitated by Dr. Balaji Kalluri, a global awards-winning creative educator, on behalf of Bharat Play Innovations.",
+      "Schedule: 4 Sundays — Jan 24, Jan 31, Feb 7 & Feb 14, 2027 (3 Hours / Session) at VIBGYOR Space, Anna Nagar, Chennai.",
+      "Designed for students aged 10–16 years to learn by making: decode existing award-winning games, rapidly prototype, playtest, and build early foundations as creative UI/UX designers, storytellers, innovators, and problem-solvers.",
+      "Jury Pitch Day (14th Feb 2027): Participants pitch their own original creative games to an external jury panel.",
+      "Fee: ₹3,600 / student (Group Discount for 4+ students: ₹2,700 / student)."
     ],
     highlights: [
-      "Sundays Only: Jan 3, 10, 17, 24 & 31, 2027 (10:00 AM – 1:00 PM)",
-      "Demo Day: 31st Jan 2027 at VIBGYOR Space, Anna Nagar",
-      "Tuition: ₹2,700 with 25% early-bird discount (Regular: ₹3,600)",
-      "Open to children aged 10 and above",
-      "Physical prototyping with cards, boards, tokens & AI art tools",
-      "Jury evaluation from IIT Madras, TBR & Castle of Games"
+      "4 Sundays: Jan 24, 31, Feb 7 & 14, 2027 (3 Hours / Session)",
+      "Venue: VIBGYOR Space, Anna Nagar, Chennai",
+      "For students aged 10–16 years",
+      "Facilitated by Dr. Balaji Kalluri (Global Awards-Winning Creative Educator)",
+      "Decode award-winning games, rapidly prototype, playtest & pitch to the jury",
+      "Fee: ₹3,600 / student (Group Discount for 4+ students: ₹2,700 / student)"
     ],
     mapUrl: "https://maps.google.com/?q=Anna+Nagar+Chennai+Tamil+Nadu",
     status: "upcoming",

@@ -166,7 +166,14 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
   });
 
   // Calculate pricing
-  const perPax = parseInt(event.price.replace(/[^0-9]/g, "")) || 649;
+  const basePerPax = parseInt(event.price.replace(/[^0-9]/g, "")) || 649;
+  const isGroupDiscountApplied = Boolean(
+    event.groupDiscount && attendeesCount >= event.groupDiscount.minQty
+  );
+  const perPax =
+    isGroupDiscountApplied && event.groupDiscount
+      ? event.groupDiscount.pricePerStudent
+      : basePerPax;
   const isFreeEvent = event.price.toLowerCase().includes("free");
   const totalPayableAmount = isNov14Event
     ? attendeesCount * 649
@@ -750,14 +757,14 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-amber-200/70">
                   <div>
                     <span className="text-xs font-mono font-bold uppercase tracking-[0.16em] text-[#C2410C] block mb-1">
-                      FOR PARENTS &amp; LEARNERS · AGES 10+
+                      FOR PARENTS &amp; LEARNERS · AGES 10–16
                     </span>
                     <h2 className="font-display text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                       Why Join &amp; Where It Leads
                     </h2>
                   </div>
                   <span className="px-3.5 py-1.5 rounded-full bg-[#FFF7ED] border border-amber-300 font-mono text-xs font-bold text-[#9A3412]">
-                    5 Sundays · Screen-Free
+                    4 Sundays · Screen-Free
                   </span>
                 </div>
 
@@ -1230,11 +1237,16 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block font-mono">
                     ADMISSION
                   </span>
-                  <div className="mt-0.5">
+                  <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
                     <span className="font-display text-2xl sm:text-3xl font-black text-[#0C2444]">
                       {event.price}
                     </span>
                   </div>
+                  {event.priceNote && (
+                    <span className="text-[11px] font-medium text-emerald-700 block mt-1">
+                      {event.priceNote}
+                    </span>
+                  )}
                 </div>
 
                 <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-xl shrink-0">
@@ -1745,6 +1757,11 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                             Total Payable ({attendeesCount} {attendeesCount === 1 ? "seat" : "seats"}):
                           </span>
                           <div className="flex items-center gap-2">
+                            {isGroupDiscountApplied && (
+                              <span className="font-display text-sm text-slate-400 font-bold line-through">
+                                ₹{basePerPax * attendeesCount}
+                              </span>
+                            )}
                             <span className="font-display text-lg sm:text-xl text-[#0C2444] font-black">
                               ₹{totalPayableAmount}
                             </span>
@@ -1753,6 +1770,18 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                             </span>
                           </div>
                         </div>
+
+                        {event.groupDiscount && (
+                          isGroupDiscountApplied ? (
+                            <p className="text-[11px] text-emerald-800 font-semibold">
+                              ✓ Group discount applied ({event.groupDiscount.minQty}+ students): ₹{event.groupDiscount.pricePerStudent.toLocaleString("en-IN")} / student
+                            </p>
+                          ) : (
+                            <p className="text-[11px] text-amber-800 font-semibold">
+                              💡 Add {event.groupDiscount.minQty - attendeesCount} more to unlock the {event.groupDiscount.minQty}+ group rate of ₹{event.groupDiscount.pricePerStudent.toLocaleString("en-IN")} / student
+                            </p>
+                          )
+                        )}
 
                         <p className="text-[11px] text-emerald-900 font-semibold flex items-center gap-1.5">
                           <Lock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
