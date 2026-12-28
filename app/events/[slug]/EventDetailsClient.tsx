@@ -923,6 +923,48 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
               </section>
             )}
 
+            {/* 1C. BOOTCAMP OVERVIEW VIDEO SECTION */}
+            {event.id === "game-design-bootcamp" && (
+              <section
+                id="bootcamp-video"
+                className="bg-white rounded-[24px] border-2 border-[#0C2444] p-6 sm:p-8 relative overflow-hidden"
+                style={{ boxShadow: "8px 8px 0px #0C2444" }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="w-2 h-2 rounded-full bg-[#C2410C] animate-pulse" />
+                      <span className="text-xs font-mono font-bold uppercase tracking-[0.16em] text-[#C2410C]">
+                        INSIDE THE BOOTCAMP · VIDEO OVERVIEW
+                      </span>
+                    </div>
+                    <h2 className="font-display text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                      What Happens in the Bootcamp
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                      See how students decode existing games, rapidly prototype, playtest, and pitch their original games across 4 Sundays.
+                    </p>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-orange-50 border border-orange-200 font-mono text-xs font-bold text-[#C2410C] inline-flex items-center gap-1.5">
+                    <VideoIcon className="w-3.5 h-3.5" />
+                    Bootcamp Walkthrough
+                  </span>
+                </div>
+
+                <div className="rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shadow-sm">
+                  <video
+                    src="/bootcamp.mp4"
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full max-h-[520px] object-contain bg-black"
+                  >
+                    Your browser does not support the video tag.
+                  </video>
+                </div>
+              </section>
+            )}
+
             {/* 2. PHOTOS & VIDEOS SECTION (Only shown if event has actual media) */}
             {eventMedia.length > 0 && (
               <section

@@ -51,6 +51,9 @@ export default function Footer() {
             
             <div className="flex flex-col gap-4">
               <h3 className="font-mono text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-3">CONNECT</h3>
+              <Link href="/careers" className="text-brand-navy font-semibold hover:text-brand-orange transition-colors text-sm">
+                Careers (Hiring!)
+              </Link>
               <a 
                 href="https://wa.me/918237132553" 
                 target="_blank" 

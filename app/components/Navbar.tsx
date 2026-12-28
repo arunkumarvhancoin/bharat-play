@@ -46,6 +46,7 @@ const NAV_LINKS: NavLinkConfig[] = [
   },
   { label: "Events", href: "/events" },
   { label: "Testimonials", href: "/testimonials" },
+  { label: "Careers", href: "/careers" },
   { label: "Contact", href: "/contact" },
 ];
 
