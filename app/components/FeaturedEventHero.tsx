@@ -126,7 +126,7 @@ export default function FeaturedEventHero() {
 
   return (
     <section
-      className="relative min-h-[100dvh] lg:h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#0B1728] via-[#0F223D] to-[#0B1A2E] text-white flex flex-col justify-between select-none"
+      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-gradient-to-b from-[#0B1728] via-[#0F223D] to-[#0B1A2E] text-white flex flex-col justify-between select-none"
       id="hero"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -458,7 +458,7 @@ export default function FeaturedEventHero() {
                     )}
 
                     {/* Friendly Note */}
-                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed mb-4 bg-amber-50/80 p-3 rounded-2xl border border-amber-200/60 font-medium line-clamp-3">
+                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed mb-4 bg-amber-50/80 p-3 rounded-2xl border border-amber-200/60 font-medium">
                       🎲 {featuredEvent.description}
                     </p>
 
