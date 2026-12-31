@@ -40,7 +40,7 @@ export function getCrmEndpoints(): string[] {
   }
 
   // Always include the live production Niral CRM webhook
-  endpoints.push("https://niral-crm.vercel.app/api/webhooks/bharat-play");
+  endpoints.push("https://niral-nine.vercel.app/api/webhooks/bharat-play");
 
   // In local development, also allow local CRM server
   if (!isProd) {
