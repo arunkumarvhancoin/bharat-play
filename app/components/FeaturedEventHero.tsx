@@ -173,13 +173,22 @@ export default function FeaturedEventHero() {
             className="absolute inset-0"
           >
             {activeIndex === 0 && (
-              <div className="absolute top-1/4 right-[5%] w-[680px] h-[680px] bg-brand-orange/[0.09] rounded-full blur-[180px]" />
+              <div
+                className="absolute top-1/4 right-[5%] w-[680px] h-[680px] rounded-full pointer-events-none"
+                style={{ background: "radial-gradient(circle, rgba(249,115,22,0.14) 0%, transparent 70%)" }}
+              />
             )}
             {activeIndex === 1 && (
-              <div className="absolute top-1/3 left-1/4 w-[720px] h-[720px] bg-brand-green/[0.06] rounded-full blur-[200px]" />
+              <div
+                className="absolute top-1/3 left-1/4 w-[720px] h-[720px] rounded-full pointer-events-none"
+                style={{ background: "radial-gradient(circle, rgba(16,185,129,0.10) 0%, transparent 70%)" }}
+              />
             )}
             {activeIndex === 2 && (
-              <div className="absolute bottom-1/4 right-1/4 w-[750px] h-[750px] bg-white/[0.035] rounded-full blur-[190px]" />
+              <div
+                className="absolute bottom-1/4 right-1/4 w-[750px] h-[750px] rounded-full pointer-events-none"
+                style={{ background: "radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%)" }}
+              />
             )}
           </motion.div>
         </AnimatePresence>

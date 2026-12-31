@@ -313,6 +313,8 @@ export default function NewsUpdatesRollingAd() {
                       <img
                         src={currentSlide.imageSrc}
                         alt={currentSlide.imageAlt || currentSlide.headline}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>

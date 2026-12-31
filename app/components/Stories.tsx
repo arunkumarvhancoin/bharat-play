@@ -210,6 +210,8 @@ export default function Stories() {
                       <img
                         src={currentTalk.thumbnail}
                         alt={currentTalk.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-95 transition-all duration-500"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />

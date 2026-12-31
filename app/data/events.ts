@@ -157,7 +157,7 @@ export const EVENTS_DATA: ScheduledEvent[] = [
     endDate: "2027-02-14",
     formattedDate: "Sundays Only · Jan 24, 31, Feb 7 & 14, 2027",
     time: "10:00 AM – 1:00 PM (Sundays)",
-    title: "Game Design Bootcamp",
+    title: "Play Experience Design Bootcamp",
     category: "Bootcamp",
     game: "Board Game Prototyping & AI Art",
     venue: "VIBGYOR Space, Anna Nagar",

@@ -57,7 +57,7 @@ function SmoothScrollHandler() {
             e.preventDefault();
             lenis.scrollTo(element as HTMLElement, {
               offset: -88,
-              duration: 1.1,
+              duration: 0.65,
               easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
             });
           }
@@ -85,7 +85,7 @@ export default function SmoothScroll({
     <ReactLenis
       root
       options={{
-        duration: 1.1,
+        duration: 0.65,
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
         wheelMultiplier: 1.0,

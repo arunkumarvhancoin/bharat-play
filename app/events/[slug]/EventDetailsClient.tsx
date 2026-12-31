@@ -20,6 +20,7 @@ import {
   X,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   Play,
   Camera,
   Video as VideoIcon,
@@ -78,6 +79,9 @@ interface EventDetailsClientProps {
 
 export default function EventDetailsClient({ event, otherEvents }: EventDetailsClientProps) {
   const isNov14Event = event.id === "childrens-day-play-workshop" || event.date.includes("11-14");
+  const isBootcamp = event.id === "game-design-bootcamp";
+  const [activeBootcampTab, setActiveBootcampTab] = useState<"why-join" | "video" | "location" | "faq">("why-join");
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const cleanEventTitle = (() => {
     let t = event.title;
     if (t.includes(":")) {
@@ -747,8 +751,38 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
               )}
             </section>
 
+            {/* COMPACT TABS FOR BOOTCAMP SECTIONS + PARENT FAQ */}
+            {isBootcamp && (
+              <div className="bg-white rounded-2xl border-2 border-[#0C2444] p-2 shadow-[4px_4px_0px_#0C2444] flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: "why-join" as const, label: "Why Join" },
+                  { id: "video" as const, label: "Video Walkthrough" },
+                  { id: "location" as const, label: "Location & Venue" },
+                  { id: "faq" as const, label: "Parent FAQ" },
+                ].map((tab) => {
+                  const isActive = activeBootcampTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveBootcampTab(tab.id)}
+                      className={`flex-1 min-w-[115px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-[#0C2444] text-white shadow-xs"
+                          : tab.id === "faq"
+                          ? "bg-orange-50 text-[#C2410C] hover:bg-orange-100 border border-orange-200"
+                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {/* 1B. VISUAL BENEFITS & OUTCOMES FOR PARENTS (Game Design Bootcamp) */}
-            {event.id === "game-design-bootcamp" && (
+            {isBootcamp && activeBootcampTab === "why-join" && (
               <section
                 className="bg-white rounded-[24px] border-2 border-[#C2410C] p-6 sm:p-8 relative overflow-hidden"
                 style={{ boxShadow: "8px 8px 0px #C2410C" }}
@@ -924,7 +958,7 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
             )}
 
             {/* 1C. BOOTCAMP OVERVIEW VIDEO SECTION */}
-            {event.id === "game-design-bootcamp" && (
+            {isBootcamp && activeBootcampTab === "video" && (
               <section
                 id="bootcamp-video"
                 className="bg-white rounded-[24px] border-2 border-[#0C2444] p-6 sm:p-8 relative overflow-hidden"
@@ -961,6 +995,149 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                   >
                     Your browser does not support the video tag.
                   </video>
+                </div>
+              </section>
+            )}
+
+            {/* 1D. PARENT FAQ SECTION (Game Design Bootcamp) */}
+            {isBootcamp && activeBootcampTab === "faq" && (
+              <section
+                id="parent-faq"
+                className="bg-white rounded-[24px] border-2 border-[#0C2444] p-6 sm:p-8 relative overflow-hidden shadow-[6px_6px_0px_#0C2444] sm:shadow-[8px_8px_0px_#0C2444]"
+              >
+                <div className="pb-4 mb-5 border-b border-slate-200">
+                  <span className="text-xs font-mono font-bold uppercase tracking-[0.16em] text-[#C2410C] block mb-1">
+                    FREQUENTLY ASKED QUESTIONS
+                  </span>
+                  <h2 className="font-display text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                    Parent &amp; Learner FAQ
+                  </h2>
+                </div>
+
+                <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden bg-white">
+                  {[
+                    {
+                      q: "Is my child going to be glued to a laptop?",
+                      a: (
+                        <>
+                          <p>
+                            Not at all. The heart of this bootcamp is <strong>tabletop and hands-on</strong>. They play <strong>physical games, explore Indian cities</strong> through critical lenses, and turn them into creative playful artefacts using simple everyday materials.
+                          </p>
+                          <p className="mt-2">
+                            We use AI only as a <strong>creative partner</strong> for art and visuals—and a PC/printer right at the end for their <strong>poster and video reel</strong>.
+                          </p>
+                        </>
+                      ),
+                    },
+                    {
+                      q: "My child is quiet. Will they feel left out?",
+                      a: (
+                        <>
+                          <p>
+                            Shy kids often <strong>thrive the most</strong> here. They work in <strong>small teams of 2–3</strong>, where every voice shapes the game.
+                          </p>
+                          <p className="mt-2">
+                            Because they are not giving a stiff speech—just collaborate with peers, co-create creative games, and walk our jury through a game they <strong>built themselves—confidence grows naturally</strong>.
+                          </p>
+                        </>
+                      ),
+                    },
+                    {
+                      q: "Is it just a certificate, or something real?",
+                      a: (
+                        <>
+                          <p className="mb-2">They walk away with a tangible portfolio:</p>
+                          <ul className="space-y-1 list-disc pl-5">
+                            <li>Design their first original creative game.</li>
+                            <li>Custom boards, cards, tokens &amp; AI-assisted art</li>
+                            <li>Design journal, poster &amp; video reel</li>
+                            <li>Jury feedback &amp; Participation Certificate</li>
+                            <li>In short, take home a world of confidence in making higher educational choices.</li>
+                          </ul>
+                        </>
+                      ),
+                    },
+                    {
+                      q: "How does this program help children in their educational journey?",
+                      a: (
+                        <>
+                          <p className="mb-2">
+                            In a world run by AI, only distinctive character &amp; human capabilities set people apart. Throughout this program, they build:
+                          </p>
+                          <ul className="space-y-1 list-disc pl-5 mb-2">
+                            <li>Natural curiosity</li>
+                            <li>Critical observation ability</li>
+                            <li>Instinct to solve problems</li>
+                            <li>Reasoning to frame problem statements</li>
+                          </ul>
+                          <p>
+                            Together, these traits help them discover interests across disciplines and make the right choice in higher education.
+                          </p>
+                        </>
+                      ),
+                    },
+                    {
+                      q: "Does my child need any prior coding or game design experience?",
+                      a: (
+                        <p>
+                          No prior coding, art, or design experience is required. The bootcamp is designed for students aged <strong>10–16 years</strong> and guides them step-by-step from decoding existing award-winning games to prototyping, playtesting, and pitching their own original game.
+                        </p>
+                      ),
+                    },
+                    {
+                      q: "What if my child misses one of the 4 Sunday sessions?",
+                      a: (
+                        <p>
+                          Since teams collaborate across the 4 Sundays (<strong>Jan 24, Jan 31, Feb 7 &amp; Feb 14, 2027</strong>), our facilitators will help catch your child up with their team and share session highlights so they stay on track for Jury Pitch Day on Feb 14.
+                        </p>
+                      ),
+                    },
+                    {
+                      q: "Do students need to bring laptops or materials?",
+                      a: (
+                        <p>
+                          All physical prototyping materials—boards, cards, tokens, markers, and craft supplies—are provided at <strong>VIBGYOR Space, Anna Nagar</strong>. Students only need to bring their curiosity and a water bottle.
+                        </p>
+                      ),
+                    },
+                    {
+                      q: "How do the Early Bird and Group discounts work?",
+                      a: (
+                        <p>
+                          Registrations completed by <strong>Jan 10</strong> enjoy the Early Bird fee of <strong>₹2,700 / person</strong> (regular ₹3,600). If you register a group of <strong>3 or more members</strong>, the Early Bird group rate of <strong>₹2,200 / person</strong> (regular ₹2,700) is applied automatically when you select 3+ seats in the booking form.
+                        </p>
+                      ),
+                    },
+                  ].map((item, idx) => {
+                    const isOpen = openFaqIdx === idx;
+                    return (
+                      <div key={idx} className="transition-colors">
+                        <button
+                          type="button"
+                          onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                          aria-expanded={isOpen}
+                          className={`w-full flex items-center justify-between gap-4 px-5 py-4 text-left transition-colors cursor-pointer ${
+                            isOpen ? "bg-[#FAF8F5]" : "hover:bg-slate-50"
+                          }`}
+                        >
+                          <span className="font-display text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                            {item.q}
+                          </span>
+                          <ChevronDown
+                            className={`w-5 h-5 text-slate-500 shrink-0 transition-transform duration-200 ${
+                              isOpen ? "rotate-180 text-[#C2410C]" : ""
+                            }`}
+                          />
+                        </button>
+
+                        {isOpen && (
+                          <div className="px-5 pb-5 pt-1 text-sm text-slate-700 leading-relaxed bg-[#FAF8F5]">
+                            {item.a}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
             )}
@@ -1141,6 +1318,7 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
             )}
 
             {/* 3. LOCATION & VENUE GUIDE (Compact & Clear with Map) */}
+            {(!isBootcamp || activeBootcampTab === "location") && (
             <section
               id="location-guide"
               className="bg-white rounded-[24px] border-2 border-[#12352B] p-6 sm:p-7 relative overflow-hidden"
@@ -1260,6 +1438,7 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                 </div>
               </div>
             </section>
+            )}
 
           </div>
 
