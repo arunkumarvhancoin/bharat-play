@@ -9,12 +9,12 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  FileText,
   Globe2,
   HeartHandshake,
-  Mail,
   MapPin,
+  MessageCircle,
   Rocket,
-  Send,
   Sparkles,
   Users,
   X,
@@ -101,34 +101,57 @@ export default function CareersPage() {
     setSelectedRole(roleTitle);
   };
 
-  const handleSubmitMailto = (e: React.FormEvent) => {
+  const WHATSAPP_NUMBER = "918237132553";
+
+  const handleSubmitWhatsApp = (e: React.FormEvent) => {
     e.preventDefault();
     const role = selectedRole || "Founding Team";
-    const subject = encodeURIComponent(
-      `[Founding Team Application] ${role} — ${applicantName || "Applicant"}`
-    );
-    const body = encodeURIComponent(
+    const text = encodeURIComponent(
       [
-        `Dear Dr. Balaji Kalluri,`,
+        `*BHARAT PLAY — FOUNDING TEAM APPLICATION*`,
+        `────────────────────────`,
+        `Hello Dr. Balaji Kalluri,`,
         ``,
-        `I am writing to express my interest in the "${role}" role on the Bharat Play Founding Team.`,
+        `I would like to express my interest in joining the Bharat Play Founding Team.`,
         ``,
-        `Name: ${applicantName}`,
-        `Email: ${applicantEmail}`,
-        `Phone: ${applicantPhone}`,
+        `*Role Applied For:* ${role}`,
+        `*Full Name:* ${applicantName.trim()}`,
+        `*Email:* ${applicantEmail.trim()}`,
+        applicantPhone.trim() ? `*Phone:* ${applicantPhone.trim()}` : null,
         ``,
-        `Why I am excited about Bharat Play:`,
-        `${whyExcited}`,
+        `*Why I am excited about Bharat Play:*`,
+        `${whyExcited.trim()}`,
         ``,
-        `How I am the best fit for this role:`,
-        `${whyBestFit}`,
+        `*How I make the best fit for this role:*`,
+        `${whyBestFit.trim()}`,
         ``,
-        `Warm regards,`,
-        `${applicantName}`,
-      ].join("\n")
+        `────────────────────────`,
+        `📎 *Resume / CV:* Attached below in this chat.`,
+      ]
+        .filter((line): line is string => line !== null)
+        .join("\n")
     );
-    window.location.href = `mailto:director@thebharatplay.com?subject=${subject}&body=${body}`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener,noreferrer");
   };
+
+  const directWhatsAppUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    [
+      `*BHARAT PLAY — FOUNDING TEAM APPLICATION*`,
+      `────────────────────────`,
+      `Hello Dr. Balaji Kalluri,`,
+      ``,
+      `I am excited to apply for the Bharat Play Founding Team.`,
+      ``,
+      `*Role:* `,
+      `*Full Name:* `,
+      `*Email:* `,
+      `*Phone:* `,
+      ``,
+      `*Why I am excited & how I fit:* `,
+      ``,
+      `📎 *Resume / CV:* Attached below in this chat.`,
+    ].join("\n")
+  )}`;
 
   return (
     <main className="min-h-screen bg-[#FAF8F5] pt-28 sm:pt-32 pb-24 selection:bg-[#C2410C] selection:text-white">
@@ -373,8 +396,7 @@ export default function CareersPage() {
 
           {/* Compensation & Perks */}
           <div
-            className="lg:col-span-5 bg-white rounded-[24px] border-2 border-[#0C2444] p-6 sm:p-8"
-            style={{ boxShadow: "8px 8px 0px #0C2444" }}
+            className="lg:col-span-5 bg-white rounded-[24px] border-2 border-[#0C2444] p-5 sm:p-8 shadow-[6px_6px_0px_#0C2444] sm:shadow-[8px_8px_0px_#0C2444]"
           >
             <span className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#C2410C] block mb-1.5">
               COMPENSATION &amp; OWNERSHIP
@@ -427,8 +449,7 @@ export default function CareersPage() {
       {/* 06 — DIRECT APPLICATION CTA */}
       <section className="max-w-[1240px] mx-auto w-full px-4 sm:px-6">
         <div
-          className="bg-[#0C2444] text-white rounded-[26px] p-7 sm:p-10 md:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8"
-          style={{ boxShadow: "10px 10px 0px #C2410C" }}
+          className="bg-[#0C2444] text-white rounded-[24px] sm:rounded-[26px] p-6 sm:p-10 md:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-8 shadow-[6px_6px_0px_#C2410C] sm:shadow-[10px_10px_0px_#C2410C]"
         >
           <div className="max-w-2xl">
             <span className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-amber-300 block mb-2">
@@ -438,14 +459,15 @@ export default function CareersPage() {
               Express Your Interest to Dr. Balaji Kalluri
             </h2>
             <p className="text-sm sm:text-base text-slate-200 leading-relaxed mb-4">
-              Write to our Founder &amp; Director at{" "}
+              Send us a message on WhatsApp with your <strong>resume/CV</strong>, why you are
+              excited, and how you make the best fit for the role (or write to{" "}
               <a
                 href="mailto:director@thebharatplay.com"
                 className="underline decoration-amber-400 font-bold text-white hover:text-amber-300"
               >
                 director@thebharatplay.com
-              </a>{" "}
-              sharing why you are excited and how you make the best fit for the role.
+              </a>
+              ).
             </p>
             <p className="text-xs font-mono text-slate-300">
               Rolling deadline until positions are filled · Preferred joining: 1 Jan 2027 or earliest thereafter
@@ -455,18 +477,20 @@ export default function CareersPage() {
           <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
             <button
               type="button"
-              onClick={() => openApplyModal("Founding Team")}
+              onClick={() => openApplyModal(FOUNDING_ROLES[0].title)}
               className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-[#C2410C] hover:bg-[#a3360a] text-white font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
             >
-              <Send className="w-4 h-4" />
-              <span>Apply Online</span>
+              <MessageCircle className="w-4 h-4" />
+              <span>Apply via WhatsApp</span>
             </button>
             <a
-              href="mailto:director@thebharatplay.com?subject=%5BFounding%20Team%20Application%5D"
+              href={directWhatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-white/10 hover:bg-white/20 text-white font-mono text-xs font-bold uppercase tracking-wider transition-colors"
             >
-              <Mail className="w-4 h-4" />
-              <span>Email Directly</span>
+              <FileText className="w-4 h-4" />
+              <span>Send Resume on WhatsApp</span>
             </a>
           </div>
         </div>
@@ -475,7 +499,10 @@ export default function CareersPage() {
       {/* APPLICATION MODAL */}
       <AnimatePresence>
         {selectedRole && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 overscroll-contain"
+            data-lenis-prevent
+          >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -488,7 +515,9 @@ export default function CareersPage() {
               initial={{ opacity: 0, scale: 0.95, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
-              className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#FAF8F5] border-2 border-[#0C2444] rounded-[24px] z-10 shadow-2xl"
+              data-lenis-prevent
+              onWheel={(e) => e.stopPropagation()}
+              className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain bg-[#FAF8F5] border-2 border-[#0C2444] rounded-[24px] z-10 shadow-2xl"
             >
               <div className="px-6 py-4 bg-[#0C2444] text-white flex items-center justify-between">
                 <div>
@@ -509,7 +538,7 @@ export default function CareersPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmitMailto} className="p-6 space-y-4">
+              <form onSubmit={handleSubmitWhatsApp} className="p-6 space-y-4">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                     Role
@@ -597,12 +626,19 @@ export default function CareersPage() {
                   />
                 </div>
 
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-xs text-emerald-900">
+                  <FileText className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Don&apos;t forget your Resume!</strong> When WhatsApp opens with your pre-filled application, please attach and send your Resume / CV in the same chat.
+                  </span>
+                </div>
+
                 <button
                   type="submit"
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#C2410C] hover:bg-[#a3360a] text-white font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
                 >
-                  <Send className="w-4 h-4" />
-                  <span>Send Application to director@thebharatplay.com</span>
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Send Your Application</span>
                 </button>
               </form>
             </motion.div>

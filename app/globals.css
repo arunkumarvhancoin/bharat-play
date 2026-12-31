@@ -23,10 +23,12 @@
 html {
   scroll-behavior: auto !important;
   width: 100%;
+  overflow-x: clip;
 }
 
 body {
   scroll-behavior: auto !important;
+  overflow-x: clip;
 }
 
 /* Official Lenis smooth scroll document rules */

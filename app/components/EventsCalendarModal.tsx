@@ -73,7 +73,10 @@ export default function EventsCalendarModal({ isOpen, onClose }: EventsCalendarM
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain"
+          data-lenis-prevent
+        >
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -132,7 +135,11 @@ export default function EventsCalendarModal({ isOpen, onClose }: EventsCalendarM
             </div>
 
             {/* Scrollable Body: Warm & Friendly Event Cards */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4" data-lenis-prevent>
+            <div
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4"
+              data-lenis-prevent
+              onWheel={(e) => e.stopPropagation()}
+            >
               <p className="text-xs sm:text-sm text-slate-600">
                 Click on any upcoming session below to view details and reserve your pass:
               </p>

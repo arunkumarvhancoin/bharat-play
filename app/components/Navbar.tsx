@@ -203,7 +203,8 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-0 z-40 bg-white pt-24 px-6 flex flex-col md:hidden overflow-y-auto"
+            data-lenis-prevent
+            className="fixed inset-0 z-40 bg-white pt-24 px-6 flex flex-col md:hidden overflow-y-auto overscroll-contain"
           >
             <nav className="flex flex-col gap-4 text-xl font-display font-bold tracking-tight uppercase mt-4">
               {NAV_LINKS.map((link) => {

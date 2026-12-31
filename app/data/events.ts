@@ -30,6 +30,7 @@ export interface ScheduledEvent {
   capacity: string;
   description: string;
   price: string;
+  regularPrice?: string;
   priceNote?: string;
   groupDiscount?: {
     minQty: number;
@@ -163,13 +164,14 @@ export const EVENTS_DATA: ScheduledEvent[] = [
     venueAddress: "VIBGYOR Space, Anna Nagar, Chennai, Tamil Nadu 600040",
     city: "Chennai",
     capacity: "Limited Cohort · Ages 10–16",
-    price: "₹3,600 / Student",
-    priceNote: "Group discount (4+ students): ₹2,700 / student",
+    price: "₹2,700 / Student",
+    regularPrice: "₹3,600",
+    priceNote: "Early Bird till Jan 10 (Reg. ₹3,600) · Group (3+): ₹2,200 / person (Reg. ₹2,700)",
     groupDiscount: {
-      minQty: 4,
-      pricePerStudent: 2700,
+      minQty: 3,
+      pricePerStudent: 2200,
     },
-    badge: "Group Discount (4+): ₹2,700",
+    badge: "Early Bird Till Jan 10 · ₹2,700",
     isEarlyBird: true,
     ageGroup: "10–16 Years",
     duration: "3 Hours / Session",
@@ -183,7 +185,8 @@ export const EVENTS_DATA: ScheduledEvent[] = [
       "Schedule: 4 Sundays — Jan 24, Jan 31, Feb 7 & Feb 14, 2027 (3 Hours / Session) at VIBGYOR Space, Anna Nagar, Chennai.",
       "Designed for students aged 10–16 years to learn by making: decode existing award-winning games, rapidly prototype, playtest, and build early foundations as creative UI/UX designers, storytellers, innovators, and problem-solvers.",
       "Jury Pitch Day (14th Feb 2027): Participants pitch their own original creative games to an external jury panel.",
-      "Fee: ₹3,600 / student (Group Discount for 4+ students: ₹2,700 / student)."
+      "Early Bird (Till Jan 10): ₹2,700 / person (Regular: ₹3,600) · Group of 3+ members: ₹2,200 / person (Regular: ₹2,700).",
+      "Includes Participation Certificate & Exciting Awards for the Best Game."
     ],
     highlights: [
       "4 Sundays: Jan 24, 31, Feb 7 & 14, 2027 (3 Hours / Session)",
@@ -191,7 +194,8 @@ export const EVENTS_DATA: ScheduledEvent[] = [
       "For students aged 10–16 years",
       "Facilitated by Dr. Balaji Kalluri (Global Awards-Winning Creative Educator)",
       "Decode award-winning games, rapidly prototype, playtest & pitch to the jury",
-      "Fee: ₹3,600 / student (Group Discount for 4+ students: ₹2,700 / student)"
+      "Early Bird (Till Jan 10): ₹2,700 / person (Reg. ₹3,600) · Group (3+): ₹2,200 / person (Reg. ₹2,700)",
+      "Participation Certificate & Exciting Awards for the Best Game"
     ],
     mapUrl: "https://maps.google.com/?q=Anna+Nagar+Chennai+Tamil+Nadu",
     status: "upcoming",

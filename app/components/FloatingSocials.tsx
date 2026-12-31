@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import EventsCalendarModal from "./EventsCalendarModal";
 
@@ -137,6 +138,8 @@ export default function FloatingSocials() {
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const pathname = usePathname();
+  const hasMobileBottomBar = Boolean(pathname?.startsWith("/events/") && pathname !== "/events");
   const [isCalendarHovered, setIsCalendarHovered] = useState(false);
 
   // Listen to open-events-calendar event from any button on any page
@@ -210,7 +213,9 @@ export default function FloatingSocials() {
       {/* 2. DOWN-SIDE FLOATING ACTIONS (WHATSAPP & SOCIALS)               */}
       {/* ================================================================ */}
       <div 
-        className="fixed bottom-5 right-4 sm:bottom-8 sm:right-8 z-40 flex flex-col items-end gap-2.5 sm:gap-3 pointer-events-none"
+        className={`fixed right-4 sm:bottom-8 sm:right-8 z-40 flex flex-col items-end gap-2.5 sm:gap-3 pointer-events-none ${
+          hasMobileBottomBar ? "bottom-24" : "bottom-5"
+        }`}
         role="complementary"
         aria-label="Contact and Social Links"
       >

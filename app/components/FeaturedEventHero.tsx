@@ -379,18 +379,17 @@ export default function FeaturedEventHero() {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative bg-white text-slate-800 p-6 sm:p-7 rounded-[26px] border-2 border-[#C2410C] transition-all duration-300 group"
-                    style={{ boxShadow: "10px 10px 0px #C2410C" }}
+                    className="relative bg-white text-slate-800 p-5 sm:p-7 rounded-[24px] sm:rounded-[26px] border-2 border-[#C2410C] shadow-[6px_6px_0px_#C2410C] sm:shadow-[10px_10px_0px_#C2410C] transition-all duration-300 group"
                   >
                     {/* Playful pill tape badge on top - Solid Matte Saffron */}
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#C2410C] text-white border-2 border-white shadow-xs rounded-full rotate-[-1deg] z-20 pointer-events-none whitespace-nowrap flex items-center justify-center">
-                      <span className="text-xs font-bold tracking-wider uppercase font-mono">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 sm:px-4 py-1 bg-[#C2410C] text-white border-2 border-white shadow-xs rounded-full rotate-[-1deg] z-20 pointer-events-none max-w-[90%] flex items-center justify-center">
+                      <span className="text-[10px] sm:text-xs font-bold tracking-wider uppercase font-mono truncate">
                         ✦ UPCOMING {featuredEvent.category} ✦
                       </span>
                     </div>
 
                     {/* Top Status & Price Row */}
-                    <div className="flex items-center justify-between pb-3 mb-3 border-b border-amber-200/50 pt-1 gap-2">
+                    <div className="flex flex-wrap items-center justify-between pb-3 mb-3 border-b border-amber-200/50 pt-1.5 gap-2">
                       <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-wider uppercase text-[#C2410C] flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-[#C2410C] animate-pulse shrink-0" />
                         <span>

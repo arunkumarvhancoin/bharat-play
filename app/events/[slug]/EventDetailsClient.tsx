@@ -522,7 +522,7 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
   const emailShareUrl = `mailto:?subject=${encodeURIComponent(`Invitation: ${event.title} (${event.formattedDate})`)}&body=${encodeURIComponent(`Hi,\n\nI thought you'd love to join this session with Bharat Play:\n\n${event.title}\nDate: ${event.formattedDate} (${event.time})\nVenue: ${event.venue}\nAddress: ${event.venueAddress || event.venue + ", " + event.city}\n\nCheck out the full details and reserve your spot here:\n${currentUrl}\n\nHope to see you there!`)}`;
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-slate-800 pt-28 md:pt-32 pb-20 selection:bg-orange-500 selection:text-white">
+    <div className="min-h-screen bg-[#FDFBF7] text-slate-800 pt-24 sm:pt-28 md:pt-32 pb-28 lg:pb-20 selection:bg-orange-500 selection:text-white">
       {/* Subtle Warm Background Glow */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-b from-orange-100/50 via-amber-50/30 to-transparent rounded-full blur-3xl opacity-75" />
@@ -1283,6 +1283,11 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                     <span className="font-display text-2xl sm:text-3xl font-black text-[#0C2444]">
                       {event.price}
                     </span>
+                    {event.regularPrice && (
+                      <span className="font-display text-base sm:text-lg font-bold text-slate-400 line-through">
+                        {event.regularPrice}
+                      </span>
+                    )}
                   </div>
                   {event.priceNote && (
                     <span className="text-[11px] font-medium text-emerald-700 block mt-1">
@@ -1569,7 +1574,9 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 12 }}
               transition={{ type: "spring", duration: 0.35, bounce: 0.15 }}
-              className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-[#FAF8F5] border-2 border-[#0C2444] rounded-[22px] sm:rounded-[26px] z-10 shadow-xl sm:[box-shadow:12px_12px_0px_#0C2444]"
+              data-lenis-prevent
+              onWheel={(e) => e.stopPropagation()}
+              className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto overscroll-contain bg-[#FAF8F5] border-2 border-[#0C2444] rounded-[22px] sm:rounded-[26px] z-10 shadow-xl sm:[box-shadow:12px_12px_0px_#0C2444]"
             >
               {!isSubmitted ? (
                 /* ========================================================= */
@@ -1816,11 +1823,11 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                         {event.groupDiscount && (
                           isGroupDiscountApplied ? (
                             <p className="text-[11px] text-emerald-800 font-semibold">
-                              ✓ Group discount applied ({event.groupDiscount.minQty}+ students): ₹{event.groupDiscount.pricePerStudent.toLocaleString("en-IN")} / student
+                              ✓ Group Early Bird applied ({event.groupDiscount.minQty}+ members): ₹{event.groupDiscount.pricePerStudent.toLocaleString("en-IN")} / person (Reg. ₹2,700)
                             </p>
                           ) : (
                             <p className="text-[11px] text-amber-800 font-semibold">
-                              💡 Add {event.groupDiscount.minQty - attendeesCount} more to unlock the {event.groupDiscount.minQty}+ group rate of ₹{event.groupDiscount.pricePerStudent.toLocaleString("en-IN")} / student
+                              💡 Add {event.groupDiscount.minQty - attendeesCount} more to unlock the {event.groupDiscount.minQty}+ group Early Bird rate of ₹{event.groupDiscount.pricePerStudent.toLocaleString("en-IN")} / person
                             </p>
                           )
                         )}

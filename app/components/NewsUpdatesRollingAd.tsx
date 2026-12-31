@@ -33,6 +33,7 @@ interface NewsSlide {
   // For Instagram Image
   imageSrc?: string;
   imageAlt?: string;
+  imageCaption?: string;
   instagramUrl?: string;
   // For Collab Logos
   collabLogoLeft?: { name: string; src: string };
@@ -40,69 +41,95 @@ interface NewsSlide {
 }
 
 const NEWS_SLIDES: NewsSlide[] = [
-  /*
-  // 0. CHENNAI@2050 INNOVATION CHALLENGE (COMMENTED OUT FOR NOW)
   {
-    id: "chennai-2050-innovation-challenge",
-    tag: "INTER-SCHOOL CHAMPIONSHIP",
-    statusBadge: "REGISTRATION OPEN",
+    id: "niua-mohua-national-award",
+    tag: "NATIONAL AWARD",
+    statusBadge: "NATIONAL AWARD · NIUA / MOHUA",
+    statusColor: "bg-amber-50 text-amber-800 border-amber-300",
+    headline: "Bharat Play's City Runners Receives National Award from NIUA / MoHUA",
+    dates: "National Recognition",
+    venue: "NIUA & Ministry of Housing and Urban Affairs",
+    city: "India",
+    description:
+      "Bharat Play's flagship serious game City Runners received a National Award from NIUA / MoHUA, recognizing its impact in making urban governance, sustainability, and systems thinking playable.",
+    ctaText: "Explore City Runners",
+    ctaLink: "/games/city-runners",
+    type: "instagram-image",
+    imageSrc: "/news/award.jpeg",
+    imageAlt: "Bharat Play City Runners National Award from NIUA and MoHUA",
+    imageCaption: "City Runners receiving the National Award from NIUA / MoHUA",
+  },
+  {
+    id: "youth-ambassador-sinchana",
+    tag: "YOUTH AMBASSADOR",
+    statusBadge: "1ST YOUTH AMBASSADOR",
     statusColor: "bg-orange-50 text-orange-700 border-orange-300",
-    headline: "INNOVATION CHALLENGE: CHENNAI@2050 — 1-Day Applied Game Championship",
-    dates: "26 Jan 2026 (Republic Day) · Alt: Tamil New Year Day",
-    venue: "Victoria Hall, Central",
+    headline: "Meet Sinchana Santosh, Our 1st Youth Ambassador",
+    dates: "Youth Leadership",
+    venue: "Bharat Play Youth Network",
+    city: "India",
+    description:
+      "Meet Sinchana Santosh, Bharat Play's 1st Youth Ambassador—championing purposeful play, youth leadership, and creative civic action for happier, more livable communities.",
+    ctaText: "About Bharat Play",
+    ctaLink: "/about",
+    type: "instagram-image",
+    imageSrc: "/news/sinchana.jfif",
+    imageAlt: "Sinchana Santosh, Bharat Play's 1st Youth Ambassador",
+    imageCaption: "Sinchana Santosh — Bharat Play's 1st Youth Ambassador",
+  },
+  {
+    id: "iowa-state-university-delegation",
+    tag: "GLOBAL COLLABORATION",
+    statusBadge: "COMING UP IN JAN '27",
+    statusColor: "bg-sky-50 text-sky-800 border-sky-300",
+    headline: "Hosting Iowa State University Delegation in Chennai",
+    dates: "January 2027",
+    venue: "Play-Based Experiential Learning Program",
     city: "Chennai",
     description:
-      "School children (aged 10+) from across Chennai unite in teams to tackle urban governance, clean energy, and flood resilience competing across 3 Applied Games: City Runners, Energetic, and Master of Disaster (MoD). ₹30,000 cash prizes conferred by GCC leadership.",
-    ctaText: "Register School Team",
-    ctaLink: "/events/chennai-2050-innovation-challenge",
-    type: "collab-logos",
-    collabLogoLeft: {
-      name: "TTOX WITS",
-      src: "/partners/ttox.png",
-    },
-    collabLogoRight: {
-      name: "Bharat Play",
-      src: "/logo.png",
-    },
-  },
-  */
-  // 1. Institutional Sale: Schools, Colleges & Universities
-  {
-    id: "educational-institutional-sale",
-    tag: "INSTITUTIONAL ADOPTION SALE",
-    statusBadge: "SPECIAL PRICING LIVE",
-    statusColor: "bg-orange-50 text-orange-700 border-orange-300",
-    headline: "Equip Your Library & Classrooms: City Runners Educational Packages",
-    dates: "Academic Year 2026-27 Adoption",
-    venue: "Schools, Colleges & Universities",
-    city: "Pan-India Campus Dispatch",
-    description:
-      "Bharat Play announces official institutional pricing for libraries & classrooms. Class of 60 package with 10 units @ 45K (Standard) & 90K (Premium). Includes certified faculty training, modular lesson plans, rubrics, student article publications, and research fellowship opportunities.",
-    ctaText: "Order Classroom Package",
-    ctaLink: "/checkout?game=city-runners&tier=standard-edu",
+      "(Coming Up in Jan '27) Bharat Play is hosting a delegation from Iowa State University in Chennai, curating a Play-based Experiential Learning Program on the theme of \"Smart and Sustainable Indian Cities\".",
+    ctaText: "Explore Programs",
+    ctaLink: "/programs",
     type: "instagram-image",
-    imageSrc: "/cr.webp",
-    imageAlt: "City Runners Educational Tabletop Simulation for Schools & Universities",
+    imageSrc: "/news/lowauni.jpeg",
+    imageAlt: "Iowa State University delegation in Chennai with Bharat Play",
+    imageCaption: "Curating a Play-based Experiential Learning Program on \"Smart and Sustainable Indian Cities\" (Jan '27)",
   },
-  // 1. Goa Festival of Future Cities at Sunaparanta
   {
-    id: "goa-festival-future-cities",
-    tag: "GOA SHOWCASE",
-    statusBadge: "JUST CONCLUDED",
+    id: "games-for-change-india-partner",
+    tag: "OFFICIAL PARTNER",
+    statusBadge: "CONCLUDED · NOV '26",
     statusColor: "bg-emerald-50 text-emerald-700 border-emerald-300",
-    headline: "City Runners Takes The Festival of Future Cities by Storm",
-    dates: "30th to 31st October 2026",
-    venue: "Sunaparanta Centre for the Arts",
-    city: "Panjim, Goa",
+    headline: "Proud Official Partner of Games for Change India Festival",
+    dates: "November 2026",
+    venue: "Games for Change India Festival",
+    city: "India",
     description:
-      "Bharat Play's City Runners took visitors and patrons of change by storm at The Festival of Future Cities held in Panjim, Goa, featured specially at the Playable Panjim arcade of games held at Sunaparanta Centre for the Arts between 30th to 31st October 2026.",
-    ctaText: "View on Instagram",
-    ctaLink: "https://www.instagram.com/p/DfRjWrfkwCv/?img_index=8",
-    isExternalLink: true,
+      "Bharat Play is a Proud Official Partner of the Games for Change India Festival that concluded in Nov '26, advancing serious games for social impact, climate action, and civic resilience.",
+    ctaText: "View Events",
+    ctaLink: "/events",
     type: "instagram-image",
-    imageSrc: "/events_media/goa_emergence_ig_index8.jpg",
-    imageAlt: "City Runners at The Festival of Future Cities, Sunaparanta Panjim Goa",
-    instagramUrl: "https://www.instagram.com/p/DfRjWrfkwCv/?img_index=8",
+    imageSrc: "/news/g4c.webp",
+    imageAlt: "Bharat Play Official Partner of Games for Change India Festival",
+    imageCaption: "Official Partner — Games for Change India Festival (Nov '26)",
+  },
+  {
+    id: "bengaluru-tabletop-convention",
+    tag: "CONVENTION SHOWCASE",
+    statusBadge: "BENGALURU",
+    statusColor: "bg-orange-50 text-orange-700 border-orange-300",
+    headline: "City Runners Experience at India's Largest Tabletop Game Convention",
+    dates: "Tabletop Convention",
+    venue: "India's Largest Tabletop Game Convention",
+    city: "Bengaluru",
+    description:
+      "Bharat Play brought the City Runners game experience to India's Largest Tabletop Game Convention held in Bengaluru, engaging players in hands-on urban strategy and collaborative play.",
+    ctaText: "Explore City Runners",
+    ctaLink: "/games/city-runners",
+    type: "instagram-image",
+    imageSrc: "/news/tabletop.png",
+    imageAlt: "Bharat Play City Runners at India's Largest Tabletop Game Convention in Bengaluru",
+    imageCaption: "City Runners Game Experience at India's Largest Tabletop Game Convention, Bengaluru",
   },
 ];
 
@@ -278,26 +305,23 @@ export default function NewsUpdatesRollingAd() {
                 </div>
               </div>
 
-              {/* Right Column: Normal Images without Cards or Padding (5 Cols) */}
+              {/* Right Column: Image with Caption (5 Cols) */}
               <div className="lg:col-span-5 flex justify-center lg:justify-end w-full">
                 {currentSlide.type === "instagram-image" && currentSlide.imageSrc && (
-                  /* Section 1: Normal Instagram Image without card padding or overlay text */
-                  <a
-                    href={currentSlide.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="View on Instagram"
-                    className="block w-full max-w-[420px] aspect-square rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:opacity-95 transition-opacity relative"
-                  >
-                    <Image
-                      src={currentSlide.imageSrc}
-                      alt={currentSlide.imageAlt || "City Runners at Emergence Festival"}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 420px"
-                      className="object-cover"
-                    />
-                  </a>
+                  <figure className="w-full max-w-[420px]">
+                    <div className="w-full aspect-square rounded-2xl overflow-hidden shadow-sm border border-gray-200/80 bg-white relative">
+                      <img
+                        src={currentSlide.imageSrc}
+                        alt={currentSlide.imageAlt || currentSlide.headline}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    {currentSlide.imageCaption && (
+                      <figcaption className="mt-2.5 text-xs sm:text-sm font-medium text-slate-600 text-center lg:text-left leading-snug">
+                        {currentSlide.imageCaption}
+                      </figcaption>
+                    )}
+                  </figure>
                 )}
 
                 {currentSlide.type === "collab-logos" && (
