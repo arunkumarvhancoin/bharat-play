@@ -399,6 +399,11 @@ export default function FeaturedEventHero() {
                         </span>
                       </span>
                       <span className="text-xs font-bold text-white bg-[#15803D] px-3 py-1 rounded-full shadow-2xs shrink-0">
+                        {featuredEvent.regularPrice && (
+                          <span className="line-through opacity-75 mr-1.5 font-normal">
+                            {featuredEvent.regularPrice}
+                          </span>
+                        )}
                         {featuredEvent.price}
                       </span>
                     </div>
@@ -457,9 +462,18 @@ export default function FeaturedEventHero() {
                     )}
 
                     {/* Friendly Note */}
-                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed mb-4 bg-amber-50/80 p-3 rounded-2xl border border-amber-200/60 font-medium">
+                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed mb-3 bg-amber-50/80 p-3 rounded-2xl border border-amber-200/60 font-medium">
                       🎲 {featuredEvent.description}
                     </p>
+
+                    {featuredEvent.isEarlyBird && featuredEvent.groupDiscount && (
+                      <div className="mb-3.5 px-3 py-2 rounded-xl bg-[#FFF7ED] border border-[#FDBA74] text-[11px] sm:text-xs font-bold text-[#9A3412] flex flex-wrap items-center justify-between gap-1.5">
+                        <span>🎟️ EARLY BIRD TILL JAN 10</span>
+                        <span className="text-[#15803D]">
+                          Group ({featuredEvent.groupDiscount.minQty}+): ₹{featuredEvent.groupDiscount.pricePerStudent.toLocaleString("en-IN")}/person
+                        </span>
+                      </div>
+                    )}
 
                     {/* Quick Metadata */}
                     <div className="flex items-center justify-between text-xs text-slate-600 pb-3 mb-3 border-b border-amber-200/50 font-medium flex-wrap gap-2">

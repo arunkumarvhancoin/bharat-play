@@ -741,8 +741,8 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
 
               {/* Early Bird Notice */}
               {event.isEarlyBird && (
-                <div className="mt-4 p-3 rounded-xl bg-orange-50 border border-orange-200 text-xs text-orange-950 font-medium relative z-10">
-                  🎟️ Early bird reservations open. Limited cohort capacity.
+                <div className="mt-4 p-3.5 rounded-xl bg-orange-50 border-2 border-orange-300 text-xs sm:text-sm text-orange-950 font-semibold relative z-10">
+                  🎟️ {event.priceNote || "Early bird reservations open. Limited cohort capacity."}
                 </div>
               )}
             </section>
@@ -1274,11 +1274,18 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
               style={{ boxShadow: "10px 10px 0px #0C2444" }}
             >
               {/* Top Header Strip */}
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+              <div className="flex items-start justify-between pb-4 border-b border-slate-100 mb-4">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block font-mono">
-                    ADMISSION
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono">
+                      ADMISSION
+                    </span>
+                    {event.isEarlyBird && (
+                      <span className="px-2 py-0.5 rounded-full bg-[#C2410C] text-white font-mono text-[10px] font-bold uppercase tracking-wider">
+                        EARLY BIRD · TILL JAN 10
+                      </span>
+                    )}
+                  </div>
                   <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
                     <span className="font-display text-2xl sm:text-3xl font-black text-[#0C2444]">
                       {event.price}
@@ -1289,17 +1296,39 @@ export default function EventDetailsClient({ event, otherEvents }: EventDetailsC
                       </span>
                     )}
                   </div>
-                  {event.priceNote && (
-                    <span className="text-[11px] font-medium text-emerald-700 block mt-1">
-                      {event.priceNote}
-                    </span>
-                  )}
                 </div>
 
                 <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-xl shrink-0">
                   🎟️
                 </div>
               </div>
+
+              {event.groupDiscount && (
+                <div className="mb-4 p-3.5 rounded-2xl bg-[#FFF7ED] border-2 border-[#FDBA74] space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-700">Individual (Early Bird)</span>
+                    <span className="font-display font-black text-[#0C2444]">
+                      {event.price.replace(" / Student", "")}
+                      {event.regularPrice && (
+                        <span className="ml-1.5 text-slate-400 line-through font-semibold">
+                          {event.regularPrice}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs pt-2 border-t border-amber-200/80">
+                    <span className="font-bold text-[#C2410C]">
+                      Group ({event.groupDiscount.minQty}+ members)
+                    </span>
+                    <span className="font-display font-black text-[#15803D]">
+                      ₹{event.groupDiscount.pricePerStudent.toLocaleString("en-IN")} / person
+                      <span className="ml-1.5 text-slate-400 line-through font-semibold">
+                        ₹2,700
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* Key Event Snapshot Details */}
               <div className="space-y-3 mb-5 text-xs">

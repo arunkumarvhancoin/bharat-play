@@ -357,15 +357,18 @@ export default function EventsPage() {
                           )}
                           <span>{event.price.includes("649") ? "₹649" : event.price}</span>
                         </div>
-                        <span className="inline-block text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 mt-1">
+                        <span className="inline-block text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-md bg-orange-50 text-[#C2410C] border border-orange-300 mt-1">
                           {event.price.toLowerCase().includes("free")
                             ? "Entry Free"
-                            : event.groupDiscount
-                            ? `Early Bird · Group (${event.groupDiscount.minQty}+): ₹${event.groupDiscount.pricePerStudent.toLocaleString("en-IN")}`
                             : event.isEarlyBird
-                            ? "Early Bird · Online"
+                            ? "Early Bird · Till Jan 10"
                             : "Pay at Venue"}
                         </span>
+                        {event.groupDiscount && (
+                          <div className="text-[11px] font-bold text-[#15803D] mt-1">
+                            Group ({event.groupDiscount.minQty}+): ₹{event.groupDiscount.pricePerStudent.toLocaleString("en-IN")}/person
+                          </div>
+                        )}
                       </div>
 
                       <div className="w-auto lg:w-full">
